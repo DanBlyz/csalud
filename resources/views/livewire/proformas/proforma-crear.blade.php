@@ -45,7 +45,7 @@
                     <button 
                         type="button" 
                         wire:click="abrirModalNuevoPaciente" 
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100 dark:bg-teal-950/60 dark:text-teal-300 text-xs font-semibold border border-teal-200 dark:border-teal-800/60 transition-colors cursor-pointer"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100 dark:bg-teal-950/60 dark:hover:bg-teal-900/60 dark:text-teal-300 text-xs font-semibold border border-teal-200 dark:border-teal-800/60 transition-colors cursor-pointer"
                     >
                         <i class="fas fa-user-plus text-xs"></i>
                         <span>+ Registrar Nuevo Paciente</span>
@@ -66,7 +66,7 @@
                                 <h3 class="text-base font-bold text-slate-900 dark:text-white">
                                     {{ $pacienteSeleccionado->nombre_completo }}
                                 </h3>
-                                <span class="px-2 py-0.5 rounded text-[10px] font-semibold {{ $pacienteSeleccionado->genero === 'Femenino' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700' }}">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-semibold {{ $pacienteSeleccionado->genero === 'Femenino' ? 'bg-pink-100 text-pink-700 dark:bg-pink-950/60 dark:text-pink-300' : 'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300' }}">
                                     {{ $pacienteSeleccionado->genero }}
                                 </span>
                                 @if ($pacienteSeleccionado->institucion)
@@ -207,7 +207,7 @@
             </div>
 
             <!-- 1. Filiación Complementaria (Procedencia, Residencia y Fuente) -->
-            <div class="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800">
+            <div class="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-800">
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-3">
                     <i class="fas fa-id-card text-teal-600 dark:text-teal-400 me-1"></i> Filiación Complementaria
                 </span>
@@ -329,7 +329,7 @@
                     <span class="text-[11px] text-slate-400">El IMC se calcula automáticamente al ingresar Peso y Talla</span>
                 </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2.5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800">
+                <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2.5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-800">
                     <div>
                         <label for="pa" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">PA (mmHg)</label>
                         <input type="text" id="pa" wire:model="pa" placeholder="120/80" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-teal-500 p-2 shadow-2xs">
@@ -408,7 +408,7 @@
                     Tipo de Modalidad Clínica <span class="text-rose-500">*</span>
                 </label>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <label class="relative flex items-center p-4 rounded-xl border cursor-pointer transition-all {{ $tipo_atencion === 'Ambulatoria' ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/30 ring-2 ring-blue-500/20' : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-850' }}">
+                    <label class="relative flex items-center p-4 rounded-xl border cursor-pointer transition-all {{ $tipo_atencion === 'Ambulatoria' ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/30 ring-2 ring-blue-500/20' : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800' }}">
                         <input type="radio" wire:model.live="tipo_atencion" value="Ambulatoria" class="sr-only">
                         <div class="flex items-center gap-3.5">
                             <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white text-base shadow-sm">
@@ -421,7 +421,7 @@
                         </div>
                     </label>
 
-                    <label class="relative flex items-center p-4 rounded-xl border cursor-pointer transition-all {{ $tipo_atencion === 'Internacion' ? 'border-purple-500 bg-purple-50/50 dark:bg-purple-950/30 ring-2 ring-purple-500/20' : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-850' }}">
+                    <label class="relative flex items-center p-4 rounded-xl border cursor-pointer transition-all {{ $tipo_atencion === 'Internacion' ? 'border-purple-500 bg-purple-50/50 dark:bg-purple-950/30 ring-2 ring-purple-500/20' : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800' }}">
                         <input type="radio" wire:model.live="tipo_atencion" value="Internacion" class="sr-only">
                         <div class="flex items-center gap-3.5">
                             <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-600 text-white text-base shadow-sm">
@@ -626,7 +626,7 @@
                         </thead>
                         <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
                             @foreach ($servicios_agregados as $idx => $s)
-                                <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-850/50">
+                                <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/50">
                                     <td class="py-2.5 px-3">
                                         <div class="font-bold text-slate-800 dark:text-slate-100">{{ $s['nombre'] }}</div>
                                         <span class="text-[10px] text-slate-400">{{ $s['categoria'] }}</span>
@@ -636,7 +636,7 @@
                                             type="text" 
                                             wire:model="servicios_agregados.{{ $idx }}.observaciones" 
                                             placeholder="Indicación específica..." 
-                                            class="w-full text-xs rounded border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-1.5 shadow-2xs"
+                                            class="w-full text-xs rounded border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-1.5 shadow-2xs"
                                         />
                                     </td>
                                     <td class="py-2.5 px-3 text-right">
@@ -666,7 +666,7 @@
                     </table>
                 </div>
             @else
-                <div class="p-3 text-center text-xs text-slate-400 italic bg-slate-50 dark:bg-slate-850 rounded-lg">
+                <div class="p-3 text-center text-xs text-slate-400 italic bg-slate-50 dark:bg-slate-800 rounded-lg">
                     Aún no ha agregado servicios o procedimientos para esta proforma.
                 </div>
             @endif
@@ -690,12 +690,12 @@
             </div>
 
             <!-- Mini Formulario Inline para Encolar Solicitud -->
-            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850/60 border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                 <div class="sm:col-span-4">
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
                         Estudio / Examen
                     </label>
-                    <select wire:model="temp_solicitud_tipo_id" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                    <select wire:model="temp_solicitud_tipo_id" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                         <option value="">-- Seleccionar Estudio --</option>
                         @foreach ($tiposSolicitudes as $ts)
                             <option value="{{ $ts->id }}">{{ $ts->nombre }}</option>
@@ -707,7 +707,7 @@
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
                         Indicaciones / Motivo del Estudio
                     </label>
-                    <input type="text" wire:model="temp_solicitud_observaciones" placeholder="Ej. Control preoperatorio urgente..." class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                    <input type="text" wire:model="temp_solicitud_observaciones" placeholder="Ej. Control preoperatorio urgente..." class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                 </div>
 
                 <div class="sm:col-span-3">
@@ -783,26 +783,26 @@
             </div>
 
             <!-- Mini Formulario Inline para Encolar Calendario -->
-            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850/60 border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                 <div class="sm:col-span-3">
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
                         Fecha
                     </label>
-                    <input type="date" wire:model="temp_evento_fecha" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                    <input type="date" wire:model="temp_evento_fecha" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                 </div>
 
                 <div class="sm:col-span-2">
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
                         Hora
                     </label>
-                    <input type="time" wire:model="temp_evento_hora" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                    <input type="time" wire:model="temp_evento_hora" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                 </div>
 
                 <div class="sm:col-span-6">
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
                         Descripción de la Actividad
                     </label>
-                    <input type="text" wire:model="temp_evento_descripcion" placeholder="Ej. Control de presión arterial y temperatura..." class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                    <input type="text" wire:model="temp_evento_descripcion" placeholder="Ej. Control de presión arterial y temperatura..." class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                 </div>
 
                 <div class="sm:col-span-1">
@@ -873,7 +873,7 @@
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
                             Médico Prescriptor Responsable
                         </label>
-                        <select wire:model="receta_medico_id" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                        <select wire:model="receta_medico_id" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                             @foreach ($medicosParaReceta as $mDoc)
                                 <option value="{{ $mDoc->id }}">Dr(a). {{ $mDoc->nombre_completo }}</option>
                             @endforeach
@@ -884,7 +884,7 @@
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
                             Observaciones / Indicaciones Generales de la Receta
                         </label>
-                        <input type="text" wire:model="receta_observaciones" placeholder="Ej. Tomar con abundante agua, dieta blanda..." class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                        <input type="text" wire:model="receta_observaciones" placeholder="Ej. Tomar con abundante agua, dieta blanda..." class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                     </div>
                 </div>
 
@@ -943,7 +943,7 @@
                             </thead>
                             <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
                                 @foreach ($receta_medicamentos as $idx => $med)
-                                    <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-850/50">
+                                    <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/50">
                                         <td class="py-2 px-3 font-semibold text-slate-800 dark:text-slate-100">
                                             {{ $med['nombre'] }}
                                         </td>
@@ -952,7 +952,7 @@
                                                 type="number" 
                                                 min="1" 
                                                 wire:model.live="receta_medicamentos.{{ $idx }}.cantidad" 
-                                                class="w-16 text-center text-xs rounded border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-1 font-mono font-bold"
+                                                class="w-16 text-center text-xs rounded border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-1 font-mono font-bold"
                                             />
                                         </td>
                                         <td class="py-2 px-3">
@@ -960,7 +960,7 @@
                                                 type="text" 
                                                 wire:model="receta_medicamentos.{{ $idx }}.indicaciones" 
                                                 placeholder="Ej. 1 comprimido cada 8 hrs por 5 días" 
-                                                class="w-full text-xs rounded border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-1 shadow-2xs"
+                                                class="w-full text-xs rounded border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-1 shadow-2xs"
                                             />
                                         </td>
                                         <td class="py-2 px-3 text-right font-mono font-semibold text-emerald-600">

@@ -2,6 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
+html.dark {
+    color-scheme: dark;
+}
+
 /* Estilos personalizados para el scrollbar del sidebar acordes al color slate */
 .custom-scrollbar::-webkit-scrollbar {
     width: 6px;

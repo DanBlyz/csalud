@@ -72,7 +72,7 @@
                         <span>Notificaciones del Sistema</span>
                         <span class="text-[11px] text-blue-600 dark:text-blue-400 font-normal">3 nuevas</span>
                     </div>
-                    <div class="max-h-60 overflow-y-auto divide-y divide-gray-50 dark:divide-slate-750 text-xs">
+                    <div class="max-h-60 overflow-y-auto divide-y divide-gray-50 dark:divide-slate-700 text-xs">
                         <a href="#" class="flex px-4 py-3 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
                             <div class="h-8 w-8 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 me-3">
                                 <i class="fas fa-calendar-check text-xs"></i>

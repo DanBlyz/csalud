@@ -238,6 +238,14 @@
                                     </button>
                                     @endpermiso
                                     <a 
+                                        href="{{ route('proformas.pdf.receta', [$receta->proforma_id, $receta->id]) }}" 
+                                        target="_blank"
+                                        class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors"
+                                        title="Imprimir Receta #{{ $receta->id }} en PDF"
+                                    >
+                                        <i class="fas fa-file-pdf text-xs"></i>
+                                    </a>
+                                    <a 
                                         href="{{ route('proformas.show', $receta->proforma_id) }}" 
                                         class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition-colors"
                                         title="Ver Proforma"
@@ -345,7 +353,7 @@
                                             <th class="py-2.5 px-3">Medicamento</th>
                                             <th class="py-2.5 px-3 text-center">Prescrito / Saldo</th>
                                             <th class="py-2.5 px-3 w-40">Área / Sección de Origen</th>
-                                            <th class="py-2.5 px-3">Lote a Descargar</th>
+                                            <th class="py-2.5 px-3">Stock Disponible (FEFO)</th>
                                             <th class="py-2.5 px-3 text-right">P. Unitario</th>
                                             <th class="py-2.5 px-3 text-center w-24">Cant. a Despachar</th>
                                             <th class="py-2.5 px-3 text-right">Subtotal</th>
@@ -355,7 +363,10 @@
                                         @foreach ($despachosItems as $detId => $item)
                                             @php
                                                 $lotesDisponibles = $lotesDisponiblesPorItem[$detId] ?? collect();
+                                                $stockTotalArea = $lotesDisponibles->sum(fn ($l) => $l->stockEnSeccion($item['seccion_id']));
+                                                $primerLoteDisp = $lotesDisponibles->first();
                                                 $saldo = $item['saldo_pendiente'];
+                                                $maxDesp = min((int) $saldo, (int) $stockTotalArea);
                                                 $cantDesp = (int) ($item['cantidad_despachar'] ?? 0);
                                                 $pUnit = (float) ($item['precio_unitario'] ?? 0);
                                                 $subtotalItem = $cantDesp * $pUnit;
@@ -398,20 +409,15 @@
                                                         <span class="text-xs text-emerald-600 font-semibold italic flex items-center gap-1">
                                                             <i class="fas fa-check-circle"></i> Prescripción entregada en su totalidad
                                                         </span>
-                                                    @elseif ($lotesDisponibles->isNotEmpty())
-                                                        <select 
-                                                            wire:model="despachosItems.{{ $detId }}.lote_id"
-                                                            class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 focus:ring-2 focus:ring-teal-500 shadow-2xs font-mono"
-                                                        >
-                                                            @foreach ($lotesDisponibles as $l)
-                                                                @php
-                                                                    $stkSec = $l->stockEnSeccion($item['seccion_id']);
-                                                                @endphp
-                                                                <option value="{{ $l->id }}">
-                                                                    Stock en área: {{ $stkSec }} un. (Vence: {{ $l->fecha_vencimiento?->format('d/m/y') ?? 'S/F' }} - {{ $l->codigo_lote }})
-                                                                </option>
-                                                            @endforeach
-                                                        </select>
+                                                    @elseif ($stockTotalArea > 0)
+                                                        <div class="inline-flex flex-col gap-0.5">
+                                                            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800 font-mono">
+                                                                <i class="fas fa-boxes text-[10px]"></i> Stock en área: {{ $stockTotalArea }} un.
+                                                            </span>
+                                                            <span class="text-[10px] text-slate-400">
+                                                                FEFO automático ({{ $lotesDisponibles->count() }} {{ $lotesDisponibles->count() === 1 ? 'lote' : 'lotes' }} • Próx. vto: {{ $primerLoteDisp?->fecha_vencimiento?->format('d/m/y') ?? 'S/F' }})
+                                                            </span>
+                                                        </div>
                                                     @else
                                                         <span class="text-xs text-rose-500 font-bold flex items-center gap-1">
                                                             <i class="fas fa-exclamation-circle"></i> Sin stock en esta área
@@ -422,11 +428,11 @@
                                                     Bs. {{ number_format($pUnit, 2) }}
                                                 </td>
                                                 <td class="py-2.5 px-3 text-center">
-                                                    @if ($saldo > 0 && $lotesDisponibles->isNotEmpty())
+                                                    @if ($saldo > 0 && $stockTotalArea > 0)
                                                         <input 
                                                             type="number" 
                                                             min="0" 
-                                                            max="{{ $saldo }}"
+                                                            max="{{ $maxDesp }}"
                                                             wire:model.live.debounce.250ms="despachosItems.{{ $detId }}.cantidad_despachar"
                                                             class="w-20 text-xs text-center rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 focus:ring-2 focus:ring-teal-500 shadow-2xs font-mono font-bold"
                                                         />
@@ -590,30 +596,29 @@
                                         @error('extra_producto_id') <span class="text-[10px] text-rose-500 font-semibold">{{ $message }}</span> @enderror
                                     </div>
 
-                                    <!-- Selector de Lote en la Sección -->
+                                    <!-- Stock Total Disponible FEFO en la Sección -->
+                                    @php
+                                        $stockTotalExtraModal = $lotesParaExtra->sum(fn ($le) => $le->loteSecciones->where('seccion_id', $extra_seccion_id)->sum('cantidad_actual'));
+                                        $primerLoteExtraModal = $lotesParaExtra->first();
+                                    @endphp
                                     <div class="sm:col-span-3">
                                         <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
-                                            Lote con Stock:
+                                            Stock en Área (FEFO):
                                         </label>
-                                        <select 
-                                            wire:model="extra_lote_id"
-                                            @disabled(empty($extra_producto_id) || $lotesParaExtra->isEmpty())
-                                            class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 focus:ring-2 focus:ring-teal-500 shadow-2xs font-mono disabled:opacity-50"
-                                        >
-                                            @if ($lotesParaExtra->isEmpty())
-                                                <option value="">-- Sin lotes en esta área --</option>
+                                        <div class="w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs min-h-[34px] flex items-center justify-between gap-1">
+                                            @if (empty($extra_producto_id))
+                                                <span class="text-slate-400 text-[11px]">Seleccione un insumo</span>
+                                            @elseif ($stockTotalExtraModal > 0)
+                                                <span class="font-mono font-bold text-emerald-700 dark:text-emerald-300">
+                                                    {{ $stockTotalExtraModal }} un.
+                                                </span>
+                                                <span class="text-[10px] text-slate-400 truncate">
+                                                    {{ $lotesParaExtra->count() }} {{ $lotesParaExtra->count() === 1 ? 'lote' : 'lotes' }} • Vto {{ $primerLoteExtraModal?->fecha_vencimiento?->format('d/m/y') ?? 'S/F' }}
+                                                </span>
                                             @else
-                                                @foreach ($lotesParaExtra as $le)
-                                                    @php
-                                                        $stkLoteSec = $le->loteSecciones->where('seccion_id', $extra_seccion_id)->sum('cantidad_actual');
-                                                    @endphp
-                                                    <option value="{{ $le->id }}">
-                                                        Stock: {{ $stkLoteSec }} (Lote: {{ $le->codigo_lote }} - Vto: {{ $le->fecha_vencimiento?->format('d/m/y') ?? 'S/F' }})
-                                                    </option>
-                                                @endforeach
+                                                <span class="text-rose-500 font-bold text-[11px]">Sin stock en área</span>
                                             @endif
-                                        </select>
-                                        @error('extra_lote_id') <span class="text-[10px] text-rose-500 font-semibold">{{ $message }}</span> @enderror
+                                        </div>
                                     </div>
 
                                     <!-- Cantidad -->
@@ -624,6 +629,7 @@
                                         <input 
                                             type="number" 
                                             min="1" 
+                                            max="{{ $stockTotalExtraModal > 0 ? $stockTotalExtraModal : '' }}"
                                             wire:model="extra_cantidad"
                                             class="w-full text-xs text-center rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 focus:ring-2 focus:ring-teal-500 shadow-2xs font-mono font-bold"
                                         />
@@ -636,7 +642,7 @@
                                             wire:click="agregarItemExtra" 
                                             type="button" 
                                             wire:loading.attr="disabled"
-                                            @disabled(empty($extra_producto_id) || empty($extra_lote_id))
+                                            @disabled(empty($extra_producto_id) || $stockTotalExtraModal <= 0)
                                             class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-all"
                                             title="Añadir insumo extra"
                                         >
@@ -791,7 +797,7 @@
 
                     <form wire:submit.prevent="guardarNuevaReceta" class="p-6 space-y-4">
                         <!-- Paso 1: Selección de Paciente / Proforma -->
-                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850/60 border border-slate-200 dark:border-slate-800 space-y-2">
+                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-2">
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center justify-between">
                                 <span class="flex items-center gap-1.5">
                                     <i class="fas fa-user-injured text-teal-600"></i>
@@ -907,7 +913,7 @@
                             </div>
 
                             <!-- Búsqueda y Selección de Medicamento con Control de Stock -->
-                            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850/60 border border-slate-200 dark:border-slate-800 space-y-3">
+                            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-3">
                                 <span class="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400 block flex items-center justify-between">
                                     <span><i class="fas fa-pills me-1"></i> Adjuntar Medicamento a la Receta</span>
                                     <span class="text-[11px] font-normal text-slate-500 dark:text-slate-400">Existencias en sede</span>
@@ -1133,7 +1139,7 @@
 
                     <form wire:submit.prevent="procesarDespachoExtraDirecto" class="p-6 space-y-4">
                         <!-- Paso 1: Selección de Paciente / Proforma -->
-                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850/60 border border-slate-200 dark:border-slate-800 space-y-2">
+                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-2">
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center justify-between">
                                 <span class="flex items-center gap-1.5">
                                     <i class="fas fa-user-injured text-indigo-600"></i>
@@ -1246,7 +1252,7 @@
                             </div>
 
                             <!-- Paso 3: Buscador de Insumos / Medicamentos Extras -->
-                            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850/60 border border-slate-200 dark:border-slate-800 space-y-3">
+                            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-3">
                                 <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 block flex items-center justify-between">
                                     <span><i class="fas fa-box-open me-1"></i> Adjuntar Insumo o Medicamento Extra</span>
                                     <span class="text-[11px] font-normal text-slate-500 dark:text-slate-400">Stock disponible en la sección</span>
@@ -1439,7 +1445,7 @@
                                                 </tr>
                                             @endforeach
                                         </tbody>
-                                        <tfoot class="bg-slate-50 dark:bg-slate-850 font-bold border-t border-slate-200 dark:border-slate-800">
+                                        <tfoot class="bg-slate-50 dark:bg-slate-800 font-bold border-t border-slate-200 dark:border-slate-800">
                                             <tr>
                                                 <td colspan="4" class="py-2 px-3 text-right text-slate-600 dark:text-slate-300">Total Despacho Extra:</td>
                                                 <td class="py-2 px-3 text-right font-mono text-indigo-600 dark:text-indigo-400">

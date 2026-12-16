@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cirugia;
+use App\Models\MovimientoInventario;
 use App\Models\Proforma;
 use App\Models\Receta;
 use App\Models\RecetaExterna;
+use App\Models\Seccion;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Response;
 
@@ -23,17 +25,77 @@ class ProformaPdfController extends Controller
             'servicios.servicio.categoria',
             'consumosExtras.producto',
             'despachosFarmacia.producto',
+            'despachosFarmacia.seccion',
             'recetaActiva.detalles.producto',
             'movimientosInventario' => function ($query) {
                 $query->whereIn('tipo_movimiento', ['Salida Receta', 'Salida Farmacia', 'Devolución', 'Devolucion'])
-                    ->with(['producto', 'lote', 'despachoFarmacia', 'movimientoOrigen.despachoFarmacia'])
+                    ->with([
+                        'producto',
+                        'lote',
+                        'seccionOrigen',
+                        'seccionDestino',
+                        'despachoFarmacia.seccion',
+                        'movimientoOrigen.seccionOrigen',
+                        'movimientoOrigen.despachoFarmacia.seccion',
+                    ])
                     ->orderBy('created_at', 'asc');
             },
             'pagos.user',
         ]);
 
+        // Resolver el área/sección de cada consumo extra mediante observaciones y movimientos de inventario
+        $seccionesSucursal = Seccion::where('sucursal_id', $proforma->sucursal_id)
+            ->orderByDesc('es_almacen_principal')
+            ->get(['id', 'nombre', 'es_almacen_principal']);
+
+        $movsConsumosExtras = MovimientoInventario::where('proforma_id', $proforma->id)
+            ->where('tipo_movimiento', 'Consumo Extra')
+            ->with('seccionOrigen')
+            ->orderBy('created_at', 'asc')
+            ->get();
+
+        $movsUsados = [];
+        $areasConsumosExtras = [];
+
+        foreach ($proforma->consumosExtras as $extra) {
+            $areaNombre = null;
+            $obs = (string) ($extra->observaciones ?? '');
+
+            // 1. Etiqueta explícita [NombreSección] en observaciones
+            if (preg_match('/\[([^\]]+)\]/', $obs, $matches)) {
+                $areaNombre = trim($matches[1]);
+            }
+
+            // 2. MovimientoInventario vinculado por producto (y cantidad/cercanía temporal)
+            if (! $areaNombre) {
+                $movMatch = $movsConsumosExtras->first(function (MovimientoInventario $m) use ($extra, $movsUsados): bool {
+                    return ! in_array($m->id, $movsUsados, true)
+                        && $m->producto_id === $extra->producto_id
+                        && $m->seccionOrigen !== null;
+                });
+
+                if ($movMatch) {
+                    $movsUsados[] = $movMatch->id;
+                    $areaNombre = $movMatch->seccionOrigen->nombre;
+                }
+            }
+
+            // 3. Coincidencia del nombre de alguna sección de la sucursal dentro de observaciones
+            if (! $areaNombre && $obs !== '') {
+                foreach ($seccionesSucursal as $sec) {
+                    if (stripos($obs, $sec->nombre) !== false) {
+                        $areaNombre = $sec->nombre;
+                        break;
+                    }
+                }
+            }
+
+            $areasConsumosExtras[$extra->id] = $areaNombre ?: 'Farmacia';
+        }
+
         $pdf = Pdf::loadView('pdf.proforma-detalle', [
             'proforma' => $proforma,
+            'areasConsumosExtras' => $areasConsumosExtras,
             'fechaEmision' => now()->format('d/m/Y H:i'),
         ])->setPaper('letter', 'portrait');
 

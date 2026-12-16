@@ -18,7 +18,7 @@
         <div class="flex items-center gap-2.5">
             <a 
                 href="{{ route('farmacia.despachos') }}" 
-                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-750 shadow-xs transition-all"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 shadow-xs transition-all"
             >
                 <i class="fas fa-hand-holding-medical text-teal-600 dark:text-teal-400"></i>
                 <span>Bandeja de Despacho</span>

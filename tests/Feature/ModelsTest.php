@@ -9,6 +9,7 @@ use App\Models\Producto;
 use App\Models\Proforma;
 use App\Models\ProformaServicio;
 use App\Models\Receta;
+use App\Models\RecetaDetalle;
 use App\Models\Servicio;
 use App\Models\Sucursal;
 use App\Models\User;
@@ -29,14 +30,22 @@ test('lote creation updates parent producto ultimo_precio_venta', function () {
     expect($producto->fresh()->ultimo_precio_venta)->toEqual('60.00');
 });
 
-test('only one receta can be active per proforma', function () {
+test('multiple recetas stay active per proforma until completely dispatched', function () {
     $proforma = Proforma::factory()->create();
     $doctor = User::factory()->create();
+    $producto = Producto::factory()->create();
 
     $receta1 = Receta::factory()->create([
         'proforma_id' => $proforma->id,
         'user_id' => $doctor->id,
         'activo' => true,
+    ]);
+    $detalle1 = RecetaDetalle::create([
+        'receta_id' => $receta1->id,
+        'producto_id' => $producto->id,
+        'cantidad' => 2,
+        'indicaciones' => '1 cada 12 horas',
+        'despachado' => false,
     ]);
 
     expect($receta1->fresh()->activo)->toBeTrue();
@@ -46,6 +55,14 @@ test('only one receta can be active per proforma', function () {
         'user_id' => $doctor->id,
         'activo' => true,
     ]);
+
+    // Ambas recetas permanecen activas mientras tengan despacho pendiente
+    expect($receta1->fresh()->activo)->toBeTrue();
+    expect($receta2->fresh()->activo)->toBeTrue();
+
+    // Al completar el 100% del despacho de la receta 1, pasa a inactiva/completada
+    $detalle1->update(['despachado' => true]);
+    $receta1->sincronizarEstadoDespacho();
 
     expect($receta1->fresh()->activo)->toBeFalse();
     expect($receta2->fresh()->activo)->toBeTrue();

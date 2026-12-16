@@ -619,14 +619,14 @@
                                 <button 
                                     wire:click="seleccionarTodosPermisos" 
                                     type="button" 
-                                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-purple-50 text-purple-700 hover:bg-purple-100 dark:bg-purple-950/50 dark:text-purple-300 border border-purple-200 dark:border-purple-800 transition cursor-pointer"
+                                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-purple-50 text-purple-700 hover:bg-purple-100 dark:bg-purple-950/50 dark:hover:bg-purple-900/60 dark:text-purple-300 border border-purple-200 dark:border-purple-800 transition cursor-pointer"
                                 >
                                     <i class="fas fa-check-double me-1"></i> Seleccionar Todos
                                 </button>
                                 <button 
                                     wire:click="deseleccionarTodosPermisos" 
                                     type="button" 
-                                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+                                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
                                 >
                                     <i class="fas fa-ban me-1"></i> Deseleccionar Todos
                                 </button>
@@ -663,7 +663,7 @@
                             @foreach ($modulosAgrupados as $moduloNombre => $permisosModulo)
                                 <div 
                                     x-show="moduloFiltro === 'todos' || moduloFiltro === '{{ $moduloNombre }}'" 
-                                    class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-850/50 p-3.5 space-y-3"
+                                    class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 p-3.5 space-y-3"
                                 >
                                     <!-- Encabezado del Módulo -->
                                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800">

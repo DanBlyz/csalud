@@ -310,6 +310,7 @@ class MovimientosIndex extends Component
 
                         if ($despachadasNetas < $detalle->cantidad) {
                             $detalle->update(['despachado' => false]);
+                            $detalle->receta?->sincronizarEstadoDespacho();
                         }
                     }
                 } elseif ($mov->tipo_movimiento === 'Consumo Extra') {

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\Auditable;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -107,6 +108,64 @@ class Lote extends Model
     public function movimientosInventario(): HasMany
     {
         return $this->hasMany(MovimientoInventario::class, 'lote_id');
+    }
+
+    /**
+     * Obtiene los lotes vigentes (no vencidos) de un producto en una sección específica,
+     * ordenados estrictamente bajo política FEFO (primero en vencer, primero en salir;
+     * los lotes sin fecha de vencimiento al final y desempate FIFO por ID ascendente).
+     *
+     * @return EloquentCollection<int, Lote>
+     */
+    public static function lotesDisponiblesFefoEnSeccion(
+        int $productoId,
+        ?int $sucursalId,
+        int $seccionId,
+        bool $forUpdate = false
+    ): EloquentCollection {
+        // Sincronizar lotes heredados sin ninguna fila en lote_secciones (únicamente si no están asignados a ninguna sección)
+        $lotesSinSec = static::where('producto_id', $productoId)
+            ->when($sucursalId, fn ($q) => $q->where('sucursal_id', $sucursalId))
+            ->where('cantidad_actual', '>', 0)
+            ->whereDoesntHave('loteSecciones')
+            ->get();
+
+        foreach ($lotesSinSec as $lss) {
+            LoteSeccion::firstOrCreate(
+                ['lote_id' => $lss->id, 'seccion_id' => $seccionId],
+                ['cantidad_actual' => $lss->cantidad_actual]
+            );
+        }
+
+        $query = static::where('producto_id', $productoId)
+            ->when($sucursalId, fn ($q) => $q->where('sucursal_id', $sucursalId))
+            ->where('cantidad_actual', '>', 0)
+            ->whereHas('loteSecciones', function ($q) use ($seccionId) {
+                $q->where('seccion_id', $seccionId)->where('cantidad_actual', '>', 0);
+            })
+            ->where(function ($q) {
+                $q->whereNull('fecha_vencimiento')
+                    ->orWhere('fecha_vencimiento', '>=', now()->toDateString());
+            })
+            ->with(['producto', 'loteSecciones' => fn ($q) => $q->where('seccion_id', $seccionId)])
+            ->orderByRaw('CASE WHEN fecha_vencimiento IS NULL THEN 1 ELSE 0 END ASC')
+            ->orderBy('fecha_vencimiento', 'asc')
+            ->orderBy('id', 'asc');
+
+        if ($forUpdate) {
+            $query->lockForUpdate();
+        }
+
+        return $query->get();
+    }
+
+    /**
+     * Calcula el stock total vigente (no vencido) de un producto en una sección específica sumando todos sus lotes.
+     */
+    public static function stockDisponibleEnSeccion(int $productoId, ?int $sucursalId, int $seccionId): int
+    {
+        return (int) static::lotesDisponiblesFefoEnSeccion($productoId, $sucursalId, $seccionId)
+            ->sum(fn (self $lote): int => $lote->stockEnSeccion($seccionId));
     }
 
     /**

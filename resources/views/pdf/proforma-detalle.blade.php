@@ -275,12 +275,13 @@
         <table class="data-table">
             <thead>
                 <tr>
-                    <th style="width: 12%;">Fecha/Hora</th>
-                    <th style="width: 14%;">Tipo / Mov.</th>
-                    <th style="width: 38%;">Medicamento / Material</th>
-                    <th style="width: 10%; text-align: center;">Cantidad</th>
-                    <th style="width: 12%; text-align: right;">Precio Uni.</th>
-                    <th style="width: 14%; text-align: right;">Subtotal</th>
+                    <th style="width: 11%;">Fecha/Hora</th>
+                    <th style="width: 12%;">Tipo / Mov.</th>
+                    <th style="width: 15%;">Área</th>
+                    <th style="width: 30%;">Medicamento / Material</th>
+                    <th style="width: 8%; text-align: center;">Cantidad</th>
+                    <th style="width: 11%; text-align: right;">Precio Uni.</th>
+                    <th style="width: 13%; text-align: right;">Subtotal</th>
                 </tr>
             </thead>
             <tbody>
@@ -295,6 +296,14 @@
                         } else {
                             $subtotalFarmacia += $sub;
                         }
+                        $areaMovimiento = $esDevolucion
+                            ? ($mov->seccionDestino?->nombre
+                                ?? $mov->movimientoOrigen?->seccionOrigen?->nombre
+                                ?? $mov->movimientoOrigen?->despachoFarmacia?->seccion?->nombre
+                                ?? 'Farmacia')
+                            : ($mov->seccionOrigen?->nombre
+                                ?? $mov->despachoFarmacia?->seccion?->nombre
+                                ?? 'Farmacia');
                     @endphp
                     <tr @if($esDevolucion) class="row-dev" @endif>
                         <td>{{ $mov->created_at ? $mov->created_at->format('d/m H:i') : '-' }}</td>
@@ -304,6 +313,9 @@
                             @else
                                 <span style="font-size: 9.5px; font-weight: bold; color: #0284c7;">ENTREGA</span>
                             @endif
+                        </td>
+                        <td style="font-size: 9.5px; font-weight: bold; color: #334155;">
+                            {{ $areaMovimiento }}
                         </td>
                         <td>
                             <span class="font-bold">{{ $mov->producto->nombre ?? 'Producto S/N' }}</span>
@@ -328,7 +340,7 @@
             </tbody>
             <tfoot>
                 <tr style="background-color: #f8fafc; font-weight: bold; border-top: 1.5px solid #cbd5e1;">
-                    <td colspan="5" class="text-right" style="padding: 5px 8px; font-size: 10px;">Subtotal Neto Farmacia:</td>
+                    <td colspan="6" class="text-right" style="padding: 5px 8px; font-size: 10px;">Subtotal Neto Farmacia:</td>
                     <td class="text-right font-mono font-bold" style="padding: 5px 8px; font-size: 10px; color: #0284c7;">
                         Bs. {{ number_format($proforma->totalDespachosFarmacia(), 2) }}
                     </td>
@@ -345,17 +357,26 @@
         <table class="data-table">
             <thead>
                 <tr>
-                    <th style="width: 15%;">Fecha</th>
-                    <th style="width: 40%;">Insumo / Descripción</th>
-                    <th style="width: 15%; text-align: center;">Cantidad</th>
-                    <th style="width: 15%; text-align: right;">Precio Uni.</th>
-                    <th style="width: 15%; text-align: right;">Subtotal</th>
+                    <th style="width: 13%;">Fecha</th>
+                    <th style="width: 17%;">Área</th>
+                    <th style="width: 34%;">Insumo / Descripción</th>
+                    <th style="width: 10%; text-align: center;">Cantidad</th>
+                    <th style="width: 13%; text-align: right;">Precio Uni.</th>
+                    <th style="width: 13%; text-align: right;">Subtotal</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach($proforma->consumosExtras as $extra)
+                    @php
+                        $areaExtra = $areasConsumosExtras[$extra->id] ?? null;
+                        if (! $areaExtra && preg_match('/\[([^\]]+)\]/', (string) ($extra->observaciones ?? ''), $mArea)) {
+                            $areaExtra = trim($mArea[1]);
+                        }
+                        $areaExtra = $areaExtra ?: 'Farmacia';
+                    @endphp
                     <tr>
                         <td>{{ $extra->created_at ? $extra->created_at->format('d/m H:i') : '-' }}</td>
+                        <td style="font-size: 9.5px; font-weight: bold; color: #334155;">{{ $areaExtra }}</td>
                         <td class="font-bold">{{ $extra->producto->nombre ?? 'Insumo Adicional' }}</td>
                         <td class="text-center font-bold">{{ $extra->cantidad }}</td>
                         <td class="text-right font-mono">Bs. {{ number_format($extra->precio_unitario, 2) }}</td>

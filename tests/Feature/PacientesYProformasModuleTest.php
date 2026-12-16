@@ -15,6 +15,7 @@ use App\Models\Indicacion;
 use App\Models\Institucion;
 use App\Models\Internacion;
 use App\Models\Lote;
+use App\Models\LoteSeccion;
 use App\Models\MovimientoInventario;
 use App\Models\Paciente;
 use App\Models\Permiso;
@@ -265,7 +266,7 @@ test('puede gestionar detalle de la proforma (fase 2) con servicios, solicitudes
     $receta1 = Receta::where('proforma_id', $proforma->id)->latest('id')->first();
     expect($receta1->activo)->toBeTrue();
 
-    // Receta 2 (Debe desactivar la Receta 1 automáticamente)
+    // Receta 2 (Ambas recetas deben permanecer activas mientras no completen su despacho)
     Livewire::test(ProformaDetalle::class, ['proforma' => $proforma])
         ->call('abrirModalReceta')
         ->set('receta_medico_id', $this->admin->id)
@@ -279,10 +280,10 @@ test('puede gestionar detalle de la proforma (fase 2) con servicios, solicitudes
     $receta2 = Receta::where('proforma_id', $proforma->id)->latest('id')->first();
     expect($receta2->id)->not->toBe($receta1->id);
     expect($receta2->activo)->toBeTrue();
-    expect($receta1->fresh()->activo)->toBeFalse(); // Desactivada automáticamente!
+    expect($receta1->fresh()->activo)->toBeTrue(); // Permanece activa hasta completar su despacho!
 
-    // 5. Cargar Consumo Extra (Insumo de piso con stock en sucursal)
-    Lote::create([
+    // 5. Cargar Consumo Extra (Insumo de piso con stock en Emergencia)
+    $loteConsumo = Lote::create([
         'sucursal_id' => $proforma->sucursal_id,
         'producto_id' => $producto->id,
         'codigo_lote' => 'LOTE-TEST-001',
@@ -292,6 +293,14 @@ test('puede gestionar detalle de la proforma (fase 2) con servicios, solicitudes
         'precio_compra' => 10.00,
         'precio_venta' => 15.00,
     ]);
+    $seccionEmergencia = Seccion::firstOrCreate(
+        ['sucursal_id' => $proforma->sucursal_id, 'nombre' => 'Emergencia'],
+        ['es_almacen_principal' => false, 'activo' => true]
+    );
+    LoteSeccion::updateOrCreate(
+        ['lote_id' => $loteConsumo->id, 'seccion_id' => $seccionEmergencia->id],
+        ['cantidad_actual' => 50]
+    );
 
     Livewire::test(ProformaDetalle::class, ['proforma' => $proforma])
         ->call('abrirModalConsumo')
@@ -309,7 +318,7 @@ test('puede gestionar detalle de la proforma (fase 2) con servicios, solicitudes
     $proformaFresh = $proforma->fresh();
     expect((float) $proformaFresh->costo_total)->toBe(190.00);
     $precioMed = (float) $producto->ultimo_precio_venta;
-    expect((float) $proformaFresh->totalPrescripcionReferencial())->toBe(3 * $precioMed);
+    expect((float) $proformaFresh->totalPrescripcionReferencial())->toBe(5 * $precioMed);
 
     // Si Farmacia realiza un despacho real (ej: entrega 1 unidad por MovimientoInventario 'Salida Receta'):
     $lote = Lote::create([
@@ -821,7 +830,7 @@ test('valida stock disponible antes de registrar consumo extra y descuenta inven
         ->assertDispatched('swal')
         ->assertCount('cola_consumos', 0);
 
-    // 2. Crear lote con 5 unidades
+    // 2. Crear lote con 5 unidades y dotar a Emergencia (sección operativa de ProformaDetalle)
     $lote = Lote::create([
         'sucursal_id' => $this->sucursal->id,
         'producto_id' => $insumo->id,
@@ -832,6 +841,14 @@ test('valida stock disponible antes de registrar consumo extra y descuenta inven
         'precio_compra' => 6.00,
         'precio_venta' => 12.00,
     ]);
+    $seccionEmergencia = Seccion::firstOrCreate(
+        ['sucursal_id' => $this->sucursal->id, 'nombre' => 'Emergencia'],
+        ['es_almacen_principal' => false, 'activo' => true]
+    );
+    LoteSeccion::updateOrCreate(
+        ['lote_id' => $lote->id, 'seccion_id' => $seccionEmergencia->id],
+        ['cantidad_actual' => 5]
+    );
 
     // Intentar agregar 10 unidades (más de las 5 disponibles) debe fallar
     Livewire::test(ProformaDetalle::class, ['proforma' => $proforma])

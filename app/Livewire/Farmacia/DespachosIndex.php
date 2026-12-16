@@ -212,26 +212,22 @@ class DespachosIndex extends Component
 
         $this->despachosItems[$detId]['seccion_id'] = $seccionId;
 
-        $lote = Lote::where('producto_id', $this->despachosItems[$detId]['producto_id'])
-            ->where('sucursal_id', $sucursalId)
-            ->whereHas('loteSecciones', function ($q) use ($seccionId) {
-                $q->where('seccion_id', $seccionId)->where('cantidad_actual', '>', 0);
-            })
-            ->where(function ($q) {
-                $q->whereNull('fecha_vencimiento')
-                    ->orWhere('fecha_vencimiento', '>=', now()->toDateString());
-            })
-            ->orderBy('fecha_vencimiento', 'asc')
-            ->first();
+        $lotesSeccion = Lote::lotesDisponiblesFefoEnSeccion((int) $this->despachosItems[$detId]['producto_id'], $sucursalId, $seccionId);
+        $primerLote = $lotesSeccion->first();
+        $stockDisp = (int) $lotesSeccion->sum(fn (Lote $l): int => $l->stockEnSeccion($seccionId));
 
-        $this->despachosItems[$detId]['lote_id'] = $lote?->id ?? null;
-        $stockDisp = $lote ? $lote->stockEnSeccion($seccionId) : 0;
-        $saldo = $this->despachosItems[$detId]['saldo_pendiente'];
+        $this->despachosItems[$detId]['lote_id'] = $primerLote?->id ?? null;
+        $this->despachosItems[$detId]['stock_disponible'] = $stockDisp;
+        $this->despachosItems[$detId]['cantidad_lotes'] = $lotesSeccion->count();
+        $this->despachosItems[$detId]['proximo_vencimiento'] = $primerLote?->fecha_vencimiento?->format('d/m/Y') ?? 'S/F';
 
-        if ($saldo > 0 && $lote && $stockDisp > 0) {
-            if ($this->despachosItems[$detId]['cantidad_despachar'] <= 0) {
+        $saldo = (int) $this->despachosItems[$detId]['saldo_pendiente'];
+
+        if ($saldo > 0 && $stockDisp > 0) {
+            $actual = (int) ($this->despachosItems[$detId]['cantidad_despachar'] ?? 0);
+            if ($actual <= 0) {
                 $this->despachosItems[$detId]['cantidad_despachar'] = min($saldo, $stockDisp, 1);
-            } elseif ($this->despachosItems[$detId]['cantidad_despachar'] > $stockDisp) {
+            } elseif ($actual > $stockDisp) {
                 $this->despachosItems[$detId]['cantidad_despachar'] = min($saldo, $stockDisp);
             }
         } else {
@@ -263,38 +259,7 @@ class DespachosIndex extends Component
         if ($val && $this->recetaId && $this->extra_seccion_id) {
             $receta = Receta::with('proforma')->find($this->recetaId);
             $sucursalId = $receta?->proforma?->sucursal_id ?? Auth::user()->sucursal_id;
-
-            $primerLote = Lote::where('producto_id', $val)
-                ->where('sucursal_id', $sucursalId)
-                ->whereHas('loteSecciones', function ($q) {
-                    $q->where('seccion_id', $this->extra_seccion_id)->where('cantidad_actual', '>', 0);
-                })
-                ->where(function ($q) {
-                    $q->whereNull('fecha_vencimiento')
-                        ->orWhere('fecha_vencimiento', '>=', now()->toDateString());
-                })
-                ->orderBy('fecha_vencimiento', 'asc')
-                ->first();
-
-            if (! $primerLote) {
-                $primerLote = Lote::where('producto_id', $val)
-                    ->where('sucursal_id', $sucursalId)
-                    ->where('cantidad_actual', '>', 0)
-                    ->where(function ($q) {
-                        $q->whereNull('fecha_vencimiento')
-                            ->orWhere('fecha_vencimiento', '>=', now()->toDateString());
-                    })
-                    ->orderBy('fecha_vencimiento', 'asc')
-                    ->first();
-
-                if ($primerLote && $this->extra_seccion_id) {
-                    LoteSeccion::firstOrCreate(
-                        ['lote_id' => $primerLote->id, 'seccion_id' => $this->extra_seccion_id],
-                        ['cantidad_actual' => $primerLote->cantidad_actual]
-                    );
-                }
-            }
-
+            $primerLote = Lote::lotesDisponiblesFefoEnSeccion((int) $val, $sucursalId, (int) $this->extra_seccion_id)->first();
             $this->extra_lote_id = $primerLote?->id ?? null;
         }
     }
@@ -304,25 +269,28 @@ class DespachosIndex extends Component
         $this->validate([
             'extra_seccion_id' => ['required', 'exists:secciones,id'],
             'extra_producto_id' => ['required', 'exists:productos,id'],
-            'extra_lote_id' => ['required', 'exists:lotes,id'],
             'extra_cantidad' => ['required', 'integer', 'min:1'],
         ], [
             'extra_seccion_id.required' => 'Seleccione la sección o almacén de origen.',
             'extra_producto_id.required' => 'Seleccione un insumo o medicamento.',
-            'extra_lote_id.required' => 'Seleccione un lote con existencias en esa área.',
             'extra_cantidad.min' => 'La cantidad mínima es 1.',
         ]);
 
-        $lote = Lote::with('producto')->find($this->extra_lote_id);
-        $stockEnSeccion = $lote ? $lote->stockEnSeccion($this->extra_seccion_id) : 0;
+        $receta = $this->recetaId ? Receta::with('proforma')->find($this->recetaId) : null;
+        $sucursalId = $receta?->proforma?->sucursal_id ?? Auth::user()->sucursal_id;
+        $producto = Producto::findOrFail($this->extra_producto_id);
+
+        $lotesSeccion = Lote::lotesDisponiblesFefoEnSeccion($producto->id, $sucursalId, (int) $this->extra_seccion_id);
+        $stockEnSeccion = (int) $lotesSeccion->sum(fn (Lote $l): int => $l->stockEnSeccion((int) $this->extra_seccion_id));
+        $primerLote = $lotesSeccion->first();
 
         $cantidadSolicitada = (int) $this->extra_cantidad;
 
-        if (! $lote || $stockEnSeccion < $cantidadSolicitada) {
+        if ($stockEnSeccion < $cantidadSolicitada) {
             $this->dispatch('swal', [
                 'type' => 'error',
                 'title' => 'Stock insuficiente en la sección',
-                'message' => "El lote seleccionado solo dispone de {$stockEnSeccion} unidades en esta sección.",
+                'message' => "El insumo {$producto->nombre} solo dispone de {$stockEnSeccion} unidades totales vigentes en esta sección.",
             ]);
 
             return;
@@ -330,16 +298,16 @@ class DespachosIndex extends Component
 
         $seccion = Seccion::find($this->extra_seccion_id);
 
-        // Si ya existe en la lista de extras con el mismo lote y misma sección, acumular cantidad
+        // Si ya existe en la lista de extras con el mismo producto y misma sección, acumular cantidad
         $yaExiste = false;
         foreach ($this->extrasItems as $key => $item) {
-            if ($item['lote_id'] === $lote->id && $item['seccion_id'] === $this->extra_seccion_id) {
+            if ($item['producto_id'] === $producto->id && $item['seccion_id'] === (int) $this->extra_seccion_id) {
                 $nuevaCantidad = $item['cantidad'] + $cantidadSolicitada;
                 if ($nuevaCantidad > $stockEnSeccion) {
                     $this->dispatch('swal', [
                         'type' => 'error',
                         'title' => 'Stock insuficiente',
-                        'message' => "La cantidad acumulada ({$nuevaCantidad}) excede las existencias del lote en la sección ({$stockEnSeccion}).",
+                        'message' => "La cantidad acumulada ({$nuevaCantidad}) excede las existencias totales vigentes en la sección ({$stockEnSeccion}).",
                     ]);
 
                     return;
@@ -352,15 +320,15 @@ class DespachosIndex extends Component
         }
 
         if (! $yaExiste) {
-            $precio = (float) ($lote->producto->ultimo_precio_venta ?? 0);
+            $precio = (float) ($producto->ultimo_precio_venta ?? 0);
             $this->extrasItems[] = [
-                'producto_id' => $lote->producto_id,
-                'producto_nombre' => $lote->producto->nombre,
-                'unidad_medida' => $lote->producto->unidad_medida ?? 'Unidad',
-                'lote_id' => $lote->id,
-                'lote_codigo' => $lote->codigo_lote,
-                'lote_vencimiento' => $lote->fecha_vencimiento?->format('d/m/Y') ?? 'S/F',
-                'seccion_id' => $this->extra_seccion_id,
+                'producto_id' => $producto->id,
+                'producto_nombre' => $producto->nombre,
+                'unidad_medida' => $producto->unidad_medida ?? 'Unidad',
+                'lote_id' => $primerLote?->id,
+                'lote_codigo' => $lotesSeccion->count() > 1 ? "FEFO ({$lotesSeccion->count()} lotes)" : ($primerLote?->codigo_lote ?? 'FEFO'),
+                'lote_vencimiento' => $primerLote?->fecha_vencimiento?->format('d/m/Y') ?? 'S/F',
+                'seccion_id' => (int) $this->extra_seccion_id,
                 'seccion_nombre' => $seccion?->nombre ?? 'Almacén',
                 'stock_disponible' => $stockEnSeccion,
                 'cantidad' => $cantidadSolicitada,
@@ -415,7 +383,11 @@ class DespachosIndex extends Component
             $secciones = collect([$central]);
         }
 
-        $this->seccion_defecto_id = $secciones->where('es_almacen_principal', true)->first()?->id ?? $secciones->first()?->id;
+        $seccionFarmacia = $secciones->where('es_almacen_principal', true)->first()
+            ?? $secciones->first(fn (Seccion $s): bool => stripos($s->nombre, 'farmacia') !== false)
+            ?? $secciones->first();
+
+        $this->seccion_defecto_id = $seccionFarmacia?->id;
         $this->extra_seccion_id = $this->seccion_defecto_id;
 
         $this->despachosItems = [];
@@ -441,64 +413,16 @@ class DespachosIndex extends Component
             $despachadasPrevias = max(0, $salidas - $devoluciones);
             $saldoPendiente = max(0, $det->cantidad - $despachadasPrevias);
 
-            // Determinar la sección inicial (preferir la sección por defecto si tiene stock, sino la primera con stock)
+            // Predeterminado en DespachosIndex: Farmacia (principal), con soporte total multi-lote FEFO
             $seccionElegida = $this->seccion_defecto_id;
-            $loteSugerido = null;
+            $lotesSeccion = $seccionElegida
+                ? Lote::lotesDisponiblesFefoEnSeccion((int) $det->producto_id, $sucursalId, (int) $seccionElegida)
+                : collect();
 
-            if ($seccionElegida) {
-                $loteSugerido = Lote::where('producto_id', $det->producto_id)
-                    ->where('sucursal_id', $sucursalId)
-                    ->whereHas('loteSecciones', function ($q) use ($seccionElegida) {
-                        $q->where('seccion_id', $seccionElegida)->where('cantidad_actual', '>', 0);
-                    })
-                    ->where(function ($q) {
-                        $q->whereNull('fecha_vencimiento')
-                            ->orWhere('fecha_vencimiento', '>=', now()->toDateString());
-                    })
-                    ->orderBy('fecha_vencimiento', 'asc')
-                    ->first();
-            }
-
-            // Si la sección por defecto no tiene stock de este medicamento, buscar si otra sección tiene
-            if (! $loteSugerido) {
-                $otroLote = Lote::where('producto_id', $det->producto_id)
-                    ->where('sucursal_id', $sucursalId)
-                    ->whereHas('loteSecciones', fn ($q) => $q->where('cantidad_actual', '>', 0))
-                    ->where(function ($q) {
-                        $q->whereNull('fecha_vencimiento')
-                            ->orWhere('fecha_vencimiento', '>=', now()->toDateString());
-                    })
-                    ->with(['loteSecciones' => fn ($q) => $q->where('cantidad_actual', '>', 0)])
-                    ->orderBy('fecha_vencimiento', 'asc')
-                    ->first();
-
-                if ($otroLote && $otroLote->loteSecciones->isNotEmpty()) {
-                    $loteSugerido = $otroLote;
-                    $seccionElegida = $otroLote->loteSecciones->first()->seccion_id;
-                }
-            }
-
-            // Fallback para lotes sin lote_secciones previo (legacy / factories en tests)
-            if (! $loteSugerido) {
-                $loteSugerido = Lote::where('producto_id', $det->producto_id)
-                    ->where('sucursal_id', $sucursalId)
-                    ->where('cantidad_actual', '>', 0)
-                    ->where(function ($q) {
-                        $q->whereNull('fecha_vencimiento')
-                            ->orWhere('fecha_vencimiento', '>=', now()->toDateString());
-                    })
-                    ->orderBy('fecha_vencimiento', 'asc')
-                    ->first();
-
-                if ($loteSugerido && $seccionElegida) {
-                    LoteSeccion::firstOrCreate(
-                        ['lote_id' => $loteSugerido->id, 'seccion_id' => $seccionElegida],
-                        ['cantidad_actual' => $loteSugerido->cantidad_actual]
-                    );
-                }
-            }
-
-            $stockEnSeccion = ($loteSugerido && $seccionElegida) ? $loteSugerido->stockEnSeccion($seccionElegida) : 0;
+            $primerLote = $lotesSeccion->first();
+            $stockEnSeccion = $seccionElegida
+                ? (int) $lotesSeccion->sum(fn (Lote $l): int => $l->stockEnSeccion((int) $seccionElegida))
+                : 0;
             $precioUnitario = (float) ($det->producto->ultimo_precio_venta ?? 0);
 
             $this->despachosItems[$det->id] = [
@@ -511,8 +435,11 @@ class DespachosIndex extends Component
                 'despachadas_previas' => $despachadasPrevias,
                 'saldo_pendiente' => $saldoPendiente,
                 'seccion_id' => $seccionElegida,
-                'lote_id' => $loteSugerido?->id ?? null,
-                'cantidad_despachar' => $saldoPendiente > 0 && $loteSugerido && $stockEnSeccion > 0 ? 1 : 0,
+                'lote_id' => $primerLote?->id ?? null,
+                'stock_disponible' => $stockEnSeccion,
+                'cantidad_lotes' => $lotesSeccion->count(),
+                'proximo_vencimiento' => $primerLote?->fecha_vencimiento?->format('d/m/Y') ?? 'S/F',
+                'cantidad_despachar' => $saldoPendiente > 0 && $stockEnSeccion > 0 ? 1 : 0,
                 'precio_unitario' => $precioUnitario,
             ];
         }
@@ -547,31 +474,21 @@ class DespachosIndex extends Component
         }
 
         $receta = Receta::with(['proforma', 'detalles'])->findOrFail($this->recetaId);
+        $sucursalId = $receta->proforma?->sucursal_id ?? Auth::user()->sucursal_id;
 
-        // Validar ítems de prescripción
+        // Validar ítems de prescripción y acumular demanda por producto+sección (FEFO multi-lote)
         $hayDespachosPrescritos = false;
+        $demandaPorProductoSeccion = [];
+
         foreach ($this->despachosItems as $item) {
             $cant = (int) ($item['cantidad_despachar'] ?? 0);
             if ($cant > 0) {
                 $hayDespachosPrescritos = true;
-                if (empty($item['lote_id']) || empty($item['seccion_id'])) {
+                if (empty($item['seccion_id'])) {
                     $this->dispatch('swal', [
                         'type' => 'error',
                         'title' => 'Datos Incompletos',
-                        'message' => "Debe seleccionar área y lote con stock para {$item['producto_nombre']}.",
-                    ]);
-
-                    return;
-                }
-
-                $lote = Lote::find($item['lote_id']);
-                $stockEnSeccion = $lote ? $lote->stockEnSeccion($item['seccion_id']) : 0;
-
-                if (! $lote || $stockEnSeccion < $cant) {
-                    $this->dispatch('swal', [
-                        'type' => 'error',
-                        'title' => 'Stock insuficiente en área',
-                        'message' => "El lote seleccionado para {$item['producto_nombre']} solo tiene {$stockEnSeccion} unidades en el área seleccionada.",
+                        'message' => "Debe seleccionar un área de origen para {$item['producto_nombre']}.",
                     ]);
 
                     return;
@@ -586,6 +503,14 @@ class DespachosIndex extends Component
 
                     return;
                 }
+
+                $claveDemanda = $item['producto_id'].':'.$item['seccion_id'];
+                $demandaPorProductoSeccion[$claveDemanda] = [
+                    'producto_id' => (int) $item['producto_id'],
+                    'producto_nombre' => $item['producto_nombre'],
+                    'seccion_id' => (int) $item['seccion_id'],
+                    'cantidad' => ($demandaPorProductoSeccion[$claveDemanda]['cantidad'] ?? 0) + $cant,
+                ];
             }
         }
 
@@ -601,60 +526,86 @@ class DespachosIndex extends Component
             return;
         }
 
-        // Validar existencias de cada extra en su sección asignada
         foreach ($this->extrasItems as $extra) {
-            $loteExtra = Lote::find($extra['lote_id']);
-            $stockEnSec = $loteExtra ? $loteExtra->stockEnSeccion($extra['seccion_id']) : 0;
+            $claveDemanda = $extra['producto_id'].':'.$extra['seccion_id'];
+            $demandaPorProductoSeccion[$claveDemanda] = [
+                'producto_id' => (int) $extra['producto_id'],
+                'producto_nombre' => $extra['producto_nombre'],
+                'seccion_id' => (int) $extra['seccion_id'],
+                'cantidad' => ($demandaPorProductoSeccion[$claveDemanda]['cantidad'] ?? 0) + (int) $extra['cantidad'],
+            ];
+        }
 
-            if (! $loteExtra || $stockEnSec < $extra['cantidad']) {
+        // Validar stock total vigente en cada sección sumando todos los lotes disponibles (FEFO)
+        foreach ($demandaPorProductoSeccion as $demanda) {
+            $stockEnSec = Lote::stockDisponibleEnSeccion($demanda['producto_id'], $sucursalId, $demanda['seccion_id']);
+            if ($stockEnSec < $demanda['cantidad']) {
                 $this->dispatch('swal', [
                     'type' => 'error',
-                    'title' => 'Stock insuficiente en extras',
-                    'message' => "El insumo extra {$extra['producto_nombre']} no cuenta con suficiente stock en {$extra['seccion_nombre']}.",
+                    'title' => 'Stock insuficiente en área',
+                    'message' => "{$demanda['producto_nombre']} solo dispone de {$stockEnSec} unidades totales vigentes en el área seleccionada (requerido: {$demanda['cantidad']}).",
                 ]);
 
                 return;
             }
         }
 
-        DB::transaction(function () use ($receta) {
-            // 1. Procesar entregas de prescripción médica con descuento atómico por sección
+        DB::transaction(function () use ($receta, $sucursalId) {
+            // 1. Procesar entregas de prescripción médica con descuento atómico multi-lote FEFO por sección
             foreach ($this->despachosItems as $detId => $item) {
                 $cant = (int) ($item['cantidad_despachar'] ?? 0);
                 if ($cant <= 0) {
                     continue;
                 }
 
-                $lote = Lote::with('producto')->findOrFail($item['lote_id']);
                 $detalle = RecetaDetalle::find($detId);
-                $precioUnitario = (float) ($lote->producto?->ultimo_precio_venta ?? 0);
+                $producto = Producto::findOrFail($item['producto_id']);
+                $precioUnitario = (float) ($producto->ultimo_precio_venta ?? 0);
 
-                // Descontar tanto del lote consolidado como de la sección correspondiente
-                $mov = $lote->descontarDeSeccion(
-                    $item['seccion_id'],
-                    $cant,
-                    'Salida Receta',
-                    $receta->proforma_id,
-                    $receta->id,
-                    Auth::id()
-                );
+                $lotesFefo = Lote::lotesDisponiblesFefoEnSeccion($producto->id, $sucursalId, (int) $item['seccion_id'], true);
+                $cantPendiente = $cant;
 
-                // Registrar el DespachoFarmacia con el precio unitario congelado a la fecha
-                DespachoFarmacia::updateOrCreate(
-                    ['movimiento_inventario_id' => $mov->id],
-                    [
-                        'proforma_id' => $receta->proforma_id,
-                        'receta_id' => $receta->id,
-                        'receta_detalle_id' => $detalle?->id,
-                        'producto_id' => $lote->producto_id,
-                        'lote_id' => $lote->id,
-                        'seccion_id' => $item['seccion_id'],
-                        'cantidad' => $cant,
-                        'precio_unitario' => $precioUnitario,
-                        'user_id' => Auth::id(),
-                        'observaciones' => "Despacho de Receta #{$receta->id}",
-                    ]
-                );
+                foreach ($lotesFefo as $lote) {
+                    if ($cantPendiente <= 0) {
+                        break;
+                    }
+
+                    $dispLote = $lote->stockEnSeccion((int) $item['seccion_id']);
+                    if ($dispLote <= 0) {
+                        continue;
+                    }
+
+                    $descontar = min($cantPendiente, $dispLote);
+
+                    // Descontar tanto del lote consolidado como de la sección correspondiente
+                    $mov = $lote->descontarDeSeccion(
+                        (int) $item['seccion_id'],
+                        $descontar,
+                        'Salida Receta',
+                        $receta->proforma_id,
+                        $receta->id,
+                        Auth::id()
+                    );
+
+                    // Registrar el DespachoFarmacia con el precio unitario congelado a la fecha
+                    DespachoFarmacia::updateOrCreate(
+                        ['movimiento_inventario_id' => $mov->id],
+                        [
+                            'proforma_id' => $receta->proforma_id,
+                            'receta_id' => $receta->id,
+                            'receta_detalle_id' => $detalle?->id,
+                            'producto_id' => $lote->producto_id,
+                            'lote_id' => $lote->id,
+                            'seccion_id' => (int) $item['seccion_id'],
+                            'cantidad' => $descontar,
+                            'precio_unitario' => $precioUnitario,
+                            'user_id' => Auth::id(),
+                            'observaciones' => "Despacho de Receta #{$receta->id}",
+                        ]
+                    );
+
+                    $cantPendiente -= $descontar;
+                }
 
                 // Verificar si se completó la totalidad de la prescripción para este detalle (neto de devoluciones)
                 if ($detalle) {
@@ -674,18 +625,37 @@ class DespachosIndex extends Component
                 }
             }
 
-            // 2. Procesar insumos y medicamentos extras
-            foreach ($this->extrasItems as $extra) {
-                $loteExtra = Lote::findOrFail($extra['lote_id']);
+            // Sincronizar estado activo de la receta: permanece activa mientras existan ítems pendientes
+            $receta->sincronizarEstadoDespacho();
 
-                $loteExtra->descontarDeSeccion(
-                    $extra['seccion_id'],
-                    $extra['cantidad'],
-                    'Consumo Extra',
-                    $receta->proforma_id,
-                    $receta->id,
-                    Auth::id()
-                );
+            // 2. Procesar insumos y medicamentos extras con descuento atómico multi-lote FEFO
+            foreach ($this->extrasItems as $extra) {
+                $lotesFefoExtra = Lote::lotesDisponiblesFefoEnSeccion((int) $extra['producto_id'], $sucursalId, (int) $extra['seccion_id'], true);
+                $cantPendienteExtra = (int) $extra['cantidad'];
+
+                foreach ($lotesFefoExtra as $loteExtra) {
+                    if ($cantPendienteExtra <= 0) {
+                        break;
+                    }
+
+                    $dispLoteExtra = $loteExtra->stockEnSeccion((int) $extra['seccion_id']);
+                    if ($dispLoteExtra <= 0) {
+                        continue;
+                    }
+
+                    $descontarExtra = min($cantPendienteExtra, $dispLoteExtra);
+
+                    $loteExtra->descontarDeSeccion(
+                        (int) $extra['seccion_id'],
+                        $descontarExtra,
+                        'Consumo Extra',
+                        $receta->proforma_id,
+                        $receta->id,
+                        Auth::id()
+                    );
+
+                    $cantPendienteExtra -= $descontarExtra;
+                }
 
                 // Asiento de ConsumoExtra en la proforma con indicación de la sección
                 $obsTexto = ! empty($extra['observaciones'])
@@ -1054,7 +1024,11 @@ class DespachosIndex extends Component
             $secciones = collect([$central]);
         }
 
-        $this->extra_directo_seccion_id = $secciones->where('es_almacen_principal', true)->first()?->id ?? $secciones->first()?->id;
+        $seccionFarmaciaDirecto = $secciones->where('es_almacen_principal', true)->first()
+            ?? $secciones->first(fn (Seccion $s): bool => stripos($s->nombre, 'farmacia') !== false)
+            ?? $secciones->first();
+
+        $this->extra_directo_seccion_id = $seccionFarmaciaDirecto?->id;
     }
 
     public function limpiarProformaSeleccionadaExtraDirecto(): void
@@ -1271,21 +1245,7 @@ class DespachosIndex extends Component
         try {
             DB::transaction(function () use ($proforma, $sucursalId) {
                 foreach ($this->cola_despachos_extras_directos as $c) {
-                    $lotes = Lote::where('producto_id', $c['producto_id'])
-                        ->where('sucursal_id', $sucursalId)
-                        ->whereHas('loteSecciones', function ($q) use ($c) {
-                            $q->where('seccion_id', $c['seccion_id'])->where('cantidad_actual', '>', 0);
-                        })
-                        ->where(function ($q) {
-                            $q->whereNull('fecha_vencimiento')
-                                ->orWhere('fecha_vencimiento', '>=', now()->toDateString());
-                        })
-                        ->with(['loteSecciones' => function ($q) use ($c) {
-                            $q->where('seccion_id', $c['seccion_id']);
-                        }])
-                        ->orderBy('fecha_vencimiento', 'asc')
-                        ->lockForUpdate()
-                        ->get();
+                    $lotes = Lote::lotesDisponiblesFefoEnSeccion((int) $c['producto_id'], $sucursalId, (int) $c['seccion_id'], true);
 
                     $stockTotal = $lotes->sum(fn ($l) => $l->stockEnSeccion($c['seccion_id']));
                     if ($stockTotal < $c['cantidad']) {
@@ -1354,9 +1314,8 @@ class DespachosIndex extends Component
 
     public function render(): View
     {
-        // Traer recetas ACTIVAS de proformas EN CURSO
+        // Traer recetas de proformas EN CURSO (todas las pendientes siguen activas hasta completarse al 100%)
         $query = Receta::query()
-            ->where('activo', true)
             ->whereHas('proforma', function (Builder $p) {
                 $p->where('estado', 'En Curso');
             })
@@ -1373,11 +1332,15 @@ class DespachosIndex extends Component
                 $q->whereHas('proforma.paciente', function (Builder $pac) use ($search) {
                     $pac->where('nombres', 'like', $search)
                         ->orWhere('apellido_paterno', 'like', $search)
+                        ->orWhere('apellido_materno', 'like', $search)
                         ->orWhere('cedula', 'like', $search);
                 })
                     ->orWhereHas('doctor', function (Builder $doc) use ($search) {
-                        $doc->where('name', 'like', $search);
+                        $doc->where('name', 'like', $search)
+                            ->orWhere('nombres', 'like', $search)
+                            ->orWhere('apellido_paterno', 'like', $search);
                     })
+                    ->orWhere('proforma_id', 'like', $search)
                     ->orWhere('id', 'like', $search);
             });
         }
@@ -1389,13 +1352,15 @@ class DespachosIndex extends Component
         }
 
         if ($this->filtroEstadoDespacho === 'pendientes') {
-            $query->whereHas('detalles', function (Builder $d) {
-                $d->where('despachado', false);
-            });
+            $query->where('activo', true)
+                ->whereHas('detalles', function (Builder $d) {
+                    $d->where('despachado', false);
+                });
         } elseif ($this->filtroEstadoDespacho === 'completadas') {
-            $query->whereDoesntHave('detalles', function (Builder $d) {
-                $d->where('despachado', false);
-            });
+            $query->whereHas('detalles')
+                ->whereDoesntHave('detalles', function (Builder $d) {
+                    $d->where('despachado', false);
+                });
         }
 
         $recetas = $query->latest('id')->paginate($this->perPage);
@@ -1435,45 +1400,11 @@ class DespachosIndex extends Component
                 $secId = $item['seccion_id'] ?? $this->seccion_defecto_id;
 
                 if ($secId) {
-                    $lotes = Lote::where('producto_id', $item['producto_id'])
-                        ->where('sucursal_id', $sucursalId)
-                        ->whereHas('loteSecciones', function ($q) use ($secId) {
-                            $q->where('seccion_id', $secId)->where('cantidad_actual', '>', 0);
-                        })
-                        ->where(function ($q) {
-                            $q->whereNull('fecha_vencimiento')
-                                ->orWhere('fecha_vencimiento', '>=', now()->toDateString());
-                        })
-                        ->with(['loteSecciones' => function ($q) use ($secId) {
-                            $q->where('seccion_id', $secId);
-                        }])
-                        ->orderBy('fecha_vencimiento', 'asc')
-                        ->get();
-
-                    if ($lotes->isEmpty()) {
-                        $lotesHeredados = Lote::where('producto_id', $item['producto_id'])
-                            ->where('sucursal_id', $sucursalId)
-                            ->where('cantidad_actual', '>', 0)
-                            ->where(function ($q) {
-                                $q->whereNull('fecha_vencimiento')
-                                    ->orWhere('fecha_vencimiento', '>=', now()->toDateString());
-                            })
-                            ->orderBy('fecha_vencimiento', 'asc')
-                            ->get();
-
-                        foreach ($lotesHeredados as $lh) {
-                            LoteSeccion::firstOrCreate(
-                                ['lote_id' => $lh->id, 'seccion_id' => $secId],
-                                ['cantidad_actual' => $lh->cantidad_actual]
-                            );
-                        }
-
-                        if ($lotesHeredados->isNotEmpty()) {
-                            $lotes = $lotesHeredados;
-                        }
-                    }
-
-                    $lotesDisponiblesPorItem[$detId] = $lotes;
+                    $lotesDisponiblesPorItem[$detId] = Lote::lotesDisponiblesFefoEnSeccion(
+                        (int) $item['producto_id'],
+                        $sucursalId,
+                        (int) $secId
+                    );
                 } else {
                     $lotesDisponiblesPorItem[$detId] = collect();
                 }
@@ -1516,24 +1447,11 @@ class DespachosIndex extends Component
                 : null;
 
             if ($this->extra_producto_id && $secExtraId) {
-                $lotesParaExtra = Lote::where('producto_id', $this->extra_producto_id)
-                    ->where('sucursal_id', $sucursalId)
-                    ->where('cantidad_actual', '>', 0)
-                    ->where(function ($q) {
-                        $q->whereNull('fecha_vencimiento')
-                            ->orWhere('fecha_vencimiento', '>=', now()->toDateString());
-                    })
-                    ->orderBy('fecha_vencimiento', 'asc')
-                    ->get();
-
-                foreach ($lotesParaExtra as $le) {
-                    if (! $le->loteSecciones()->where('seccion_id', $secExtraId)->exists()) {
-                        LoteSeccion::firstOrCreate(
-                            ['lote_id' => $le->id, 'seccion_id' => $secExtraId],
-                            ['cantidad_actual' => $le->cantidad_actual]
-                        );
-                    }
-                }
+                $lotesParaExtra = Lote::lotesDisponiblesFefoEnSeccion(
+                    (int) $this->extra_producto_id,
+                    $sucursalId,
+                    (int) $secExtraId
+                );
             }
         }
 

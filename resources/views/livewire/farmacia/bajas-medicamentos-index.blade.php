@@ -16,7 +16,7 @@
         <div class="flex items-center gap-2">
             <a 
                 href="{{ route('farmacia.lotes') }}" 
-                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-750 shadow-xs transition-all"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 shadow-xs transition-all"
             >
                 <i class="fas fa-boxes text-teal-600 dark:text-teal-400"></i>
                 <span>Control de Lotes</span>
@@ -430,7 +430,7 @@
                     <!-- Modal Body -->
                     <div class="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
                         <!-- Bloque de Filiación y Datos de Cabecera -->
-                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-750">
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                                 <!-- Fecha de Registro -->
                                 <div>
@@ -520,7 +520,7 @@
                                                 type="text" 
                                                 wire:model.live.debounce.300ms="buscarProductoLote" 
                                                 placeholder="Nombre del medicamento o lote..." 
-                                                class="w-full pl-9 pr-8 py-2 text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-850 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-teal-500 shadow-2xs"
+                                                class="w-full pl-9 pr-8 py-2 text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-teal-500 shadow-2xs"
                                             />
                                             @if ($buscarProductoLote !== '')
                                                 <button 
@@ -535,7 +535,7 @@
 
                                         <!-- Desplegable Predictivo de Lotes -->
                                         @if (! empty($buscarProductoLote) && $sugerenciasLotes->count() > 0)
-                                            <div class="absolute z-30 left-0 right-0 mt-1 max-h-52 overflow-y-auto bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl divide-y divide-slate-100 dark:divide-slate-800">
+                                            <div class="absolute z-30 left-0 right-0 mt-1 max-h-52 overflow-y-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl divide-y divide-slate-100 dark:divide-slate-800">
                                                 @foreach ($sugerenciasLotes as $l)
                                                     <button 
                                                         type="button" 
@@ -567,7 +567,7 @@
                                             type="text" 
                                             readonly 
                                             value="{{ $item_producto_nombre ? ($item_producto_nombre . ' [' . $item_lote_codigo . ']') : 'Ninguno' }}" 
-                                            class="w-full text-xs rounded-lg border-slate-200 dark:border-slate-750 bg-slate-100 dark:bg-slate-900/60 p-2.5 text-slate-600 dark:text-slate-300 font-medium truncate"
+                                            class="w-full text-xs rounded-lg border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900/60 p-2.5 text-slate-600 dark:text-slate-300 font-medium truncate"
                                         />
                                     </div>
 
@@ -581,7 +581,7 @@
                                         </label>
                                         <select 
                                             wire:model.live="item_seccion_id" 
-                                            class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-850 p-2.5 shadow-2xs text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                                            class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2.5 shadow-2xs text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
                                         >
                                             <option value="">Seleccione sección...</option>
                                             @if ($seccionesDelLoteSeleccionado->count() > 0)
@@ -609,7 +609,7 @@
                                             type="text" 
                                             wire:model="item_forma_farmaceutica" 
                                             placeholder="Ej: Comprimido, Ampolla..." 
-                                            class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-850 p-2.5 shadow-2xs text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                                            class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2.5 shadow-2xs text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
                                         />
                                     </div>
 
@@ -622,7 +622,7 @@
                                             type="text" 
                                             wire:model="item_concentracion" 
                                             placeholder="Ej: 1g, 500mg, 10ml..." 
-                                            class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-850 p-2.5 shadow-2xs text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                                            class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2.5 shadow-2xs text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
                                         />
                                     </div>
 
@@ -636,7 +636,7 @@
                                             min="1" 
                                             max="{{ $item_stock_disponible > 0 ? $item_stock_disponible : 1 }}" 
                                             wire:model="item_cantidad" 
-                                            class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-850 p-2.5 shadow-2xs text-center font-bold font-mono text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                                            class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2.5 shadow-2xs text-center font-bold font-mono text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
                                         />
                                     </div>
 
@@ -649,7 +649,7 @@
                                             type="text" 
                                             wire:model="item_observaciones" 
                                             placeholder="Detalle o estado físico..." 
-                                            class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-850 p-2.5 shadow-2xs text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                                            class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2.5 shadow-2xs text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
                                         />
                                     </div>
 
@@ -819,7 +819,7 @@
                     <!-- Modal Body -->
                     <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto text-xs">
                         <!-- Metadatos de Cabecera -->
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-750">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
                             <div>
                                 <span class="text-[10px] text-slate-400 uppercase font-bold block">Área Solicitante</span>
                                 <span class="font-bold text-slate-800 dark:text-slate-200">{{ $bajaSeleccionada->area_solicitante }}</span>
@@ -895,7 +895,7 @@
                         <!-- Justificación -->
                         <div>
                             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 mb-1">Justificación de la Baja</h4>
-                            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-750 text-slate-700 dark:text-slate-300 leading-relaxed">
+                            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 leading-relaxed">
                                 {{ $bajaSeleccionada->justificacion }}
                             </div>
                         </div>

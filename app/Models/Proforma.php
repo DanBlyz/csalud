@@ -153,7 +153,15 @@ class Proforma extends Model
     public function recetaActiva(): HasOne
     {
         return $this->hasOne(Receta::class, 'proforma_id')
-            ->where('activo', true);
+            ->where('activo', true)
+            ->latest('id');
+    }
+
+    public function recetasActivas(): HasMany
+    {
+        return $this->hasMany(Receta::class, 'proforma_id')
+            ->where('activo', true)
+            ->orderByDesc('id');
     }
 
     public function consumosExtras(): HasMany
@@ -219,16 +227,18 @@ class Proforma extends Model
     }
 
     /**
-     * Total referencial de medicamentos prescritos en la receta activa (indicación médica teórica).
+     * Total referencial de medicamentos prescritos en las recetas activas (indicación médica teórica).
      * No se cobra de antemano al paciente; el cobro se liquida según los despachos reales de Farmacia.
      */
     public function totalPrescripcionReferencial(): float
     {
-        if (! $this->recetaActiva) {
+        $recetasActivasIds = $this->recetasActivas()->pluck('id');
+
+        if ($recetasActivasIds->isEmpty()) {
             return 0.00;
         }
 
-        return (float) $this->recetaActiva->detalles()
+        return (float) RecetaDetalle::whereIn('receta_id', $recetasActivasIds)
             ->join('productos', 'receta_detalles.producto_id', '=', 'productos.id')
             ->selectRaw('SUM(receta_detalles.cantidad * COALESCE(productos.ultimo_precio_venta, 0)) as total')
             ->value('total');

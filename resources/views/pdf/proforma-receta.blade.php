@@ -170,6 +170,29 @@
             color: #1e293b;
             line-height: 1.35;
         }
+        .med-price {
+            text-align: right;
+            font-family: monospace;
+            font-size: 10.5px;
+            color: #334155;
+            white-space: nowrap;
+        }
+        .med-subtotal {
+            text-align: right;
+            font-family: monospace;
+            font-weight: bold;
+            font-size: 10.5px;
+            color: #0f172a;
+            white-space: nowrap;
+        }
+        .med-table tfoot td {
+            background-color: #f0fdfa;
+            border-top: 1.5px solid #0f766e;
+            border-bottom: none;
+            padding: 8px;
+            font-weight: bold;
+            color: #134e4a;
+        }
 
         /* Observaciones Generales */
         .obs-box {
@@ -262,7 +285,7 @@
                 <p>{{ $proforma->sucursal->nombre ?? 'Sede Central' }} • Servicio de Admisión y Hospitalización</p>
             </td>
             <td class="header-folio">
-                <span class="folio-badge">{{ $receta->activo ? 'RECETA VIGENTE' : 'RECETA HISTÓRICA' }}</span>
+                <span class="folio-badge">{{ $receta->activo ? 'RECETA ACTIVA' : ($receta->detalles->isNotEmpty() && $receta->detalles->every(fn ($d) => $d->despachado) ? 'DESPACHADA' : 'RECETA HISTÓRICA') }}</span>
                 <div class="folio-num">Receta N°: #{{ str_pad($receta->id, 5, '0', STR_PAD_LEFT) }}</div>
                 <div style="font-size: 9.5px; color: #64748b; margin-top: 2px;">
                     Proforma #{{ str_pad($proforma->id, 5, '0', STR_PAD_LEFT) }}
@@ -320,13 +343,23 @@
         <thead>
             <tr>
                 <th style="width: 5%; text-align: center;">#</th>
-                <th style="width: 42%; text-align: left;">Medicamento / Fármaco</th>
-                <th style="width: 13%; text-align: center;">Cantidad</th>
-                <th style="width: 40%; text-align: left;">Posología e Indicaciones (Dosis / Horario / Vía)</th>
+                <th style="width: 30%; text-align: left;">Medicamento / Fármaco</th>
+                <th style="width: 10%; text-align: center;">Cant.</th>
+                <th style="width: 31%; text-align: left;">Posología e Indicaciones (Dosis / Horario / Vía)</th>
+                <th style="width: 12%; text-align: right;">Precio Unit.</th>
+                <th style="width: 12%; text-align: right;">Total</th>
             </tr>
         </thead>
         <tbody>
+            @php
+                $totalReceta = 0.0;
+            @endphp
             @forelse ($receta->detalles as $index => $det)
+                @php
+                    $precioUnitario = (float) ($det->producto?->ultimo_precio_venta ?? 0);
+                    $subtotalItem = round($det->cantidad * $precioUnitario, 2);
+                    $totalReceta += $subtotalItem;
+                @endphp
                 <tr>
                     <td style="text-align: center; color: #64748b; font-family: monospace; font-size: 10px;">
                         {{ $index + 1 }}
@@ -349,15 +382,33 @@
                     <td class="med-posologia">
                         {{ $det->indicaciones ?: 'Según indicación médica directa.' }}
                     </td>
+                    <td class="med-price">
+                        Bs. {{ number_format($precioUnitario, 2) }}
+                    </td>
+                    <td class="med-subtotal">
+                        Bs. {{ number_format($subtotalItem, 2) }}
+                    </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="4" style="text-align: center; color: #64748b; padding: 15px;">
+                    <td colspan="6" style="text-align: center; color: #64748b; padding: 15px;">
                         No se registraron medicamentos en esta receta médica.
                     </td>
                 </tr>
             @endforelse
         </tbody>
+        @if ($receta->detalles->isNotEmpty())
+            <tfoot>
+                <tr>
+                    <td colspan="5" style="text-align: right; text-transform: uppercase; font-size: 10px; letter-spacing: 0.4px;">
+                        Total Receta (Bs.):
+                    </td>
+                    <td style="text-align: right; font-family: monospace; font-size: 12px; color: #0f766e; white-space: nowrap;">
+                        Bs. {{ number_format($totalReceta, 2) }}
+                    </td>
+                </tr>
+            </tfoot>
+        @endif
     </table>
 
     <!-- Observaciones Generales de la Receta -->

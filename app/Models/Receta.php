@@ -35,19 +35,30 @@ class Receta extends Model
     }
 
     /**
-     * Regla de negocio: Solo una receta activa de piso por proforma.
-     * Las recetas vinculadas a cirugías pertenecen a su respectivo descargo quirúrgico.
+     * Determina si todos los ítems de la receta fueron despachados en su totalidad.
      */
-    protected static function booted(): void
+    public function estaCompletamenteDespachada(): bool
     {
-        static::saving(function (Receta $receta): void {
-            if ($receta->activo && $receta->proforma_id && is_null($receta->cirugia_id)) {
-                static::where('proforma_id', $receta->proforma_id)
-                    ->whereNull('cirugia_id')
-                    ->where('id', '!=', $receta->id ?? 0)
-                    ->update(['activo' => false]);
-            }
-        });
+        $detalles = $this->detalles()->get(['id', 'despachado']);
+
+        if ($detalles->isEmpty()) {
+            return false;
+        }
+
+        return $detalles->every(fn (RecetaDetalle $det): bool => (bool) $det->despachado);
+    }
+
+    /**
+     * Mantiene la receta activa mientras tenga ítems pendientes de despacho
+     * y la marca como inactiva/completada una vez despachada al 100%.
+     */
+    public function sincronizarEstadoDespacho(): void
+    {
+        $nuevoEstadoActivo = ! $this->estaCompletamenteDespachada();
+
+        if ((bool) $this->activo !== $nuevoEstadoActivo) {
+            $this->update(['activo' => $nuevoEstadoActivo]);
+        }
     }
 
     public function cirugia(): BelongsTo

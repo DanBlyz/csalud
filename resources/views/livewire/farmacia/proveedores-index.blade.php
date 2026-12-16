@@ -167,7 +167,7 @@
                                 <button 
                                     type="button" 
                                     wire:click="verLotes({{ $proveedor->id }})"
-                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold {{ $proveedor->lotes_count > 0 ? 'bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 border border-teal-200 dark:border-teal-800' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400' }} transition cursor-pointer"
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold {{ $proveedor->lotes_count > 0 ? 'bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:hover:bg-teal-900/60 dark:text-teal-300 border border-teal-200 dark:border-teal-800' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400' }} transition cursor-pointer"
                                     title="Ver Lotes Suministrados"
                                 >
                                     <i class="fas fa-boxes text-[10px]"></i>

@@ -307,7 +307,7 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-2 self-end md:self-center">
-                        <button wire:click="abrirModalEpicrisis" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-cyan-300 dark:border-cyan-700 text-cyan-700 dark:text-cyan-300 font-semibold hover:bg-cyan-50 dark:hover:bg-slate-750 transition-colors shadow-2xs text-xs">
+                        <button wire:click="abrirModalEpicrisis" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-cyan-300 dark:border-cyan-700 text-cyan-700 dark:text-cyan-300 font-semibold hover:bg-cyan-50 dark:hover:bg-slate-700 transition-colors shadow-2xs text-xs">
                             <i class="fas fa-edit"></i> Editar
                         </button>
                         <a href="{{ route('proformas.pdf.epicrisis', $proforma->id) }}" target="_blank" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-700 text-white font-semibold transition-colors shadow-2xs text-xs">
@@ -863,7 +863,7 @@
                                                     <a 
                                                         href="{{ asset('storage/' . $sol->archivo) }}" 
                                                         target="_blank" 
-                                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 font-semibold text-xs transition-colors"
+                                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 font-semibold text-xs transition-colors"
                                                     >
                                                         <i class="fas fa-file-arrow-down"></i>
                                                         <span>Ver / Descargar</span>
@@ -882,7 +882,7 @@
                                                                 type="button" 
                                                                 wire:click="abrirModalSubirArchivo({{ $sol->id }})" 
                                                                 wire:loading.attr="disabled"
-                                                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-xs font-semibold transition-colors cursor-pointer"
+                                                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-xs font-semibold transition-colors cursor-pointer"
                                                                 title="{{ $sol->archivo ? 'Reemplazar / Actualizar archivo' : 'Adjuntar informe digital' }}"
                                                             >
                                                                 <i class="fas {{ $sol->archivo ? 'fa-arrow-up-from-bracket' : 'fa-paperclip' }}"></i>
@@ -1650,7 +1650,7 @@
                         <!-- LISTA DE CIRUGÍAS -->
                         <div class="space-y-4">
                             @forelse ($cirugias as $cir)
-                                <div class="p-5 rounded-2xl bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-800 shadow-xs hover:border-rose-300 dark:hover:border-rose-900/60 transition-all">
+                                <div class="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-800 shadow-xs hover:border-rose-300 dark:hover:border-rose-900/60 transition-all">
                                     <!-- Cabecera de la cirugía -->
                                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                                         <div class="flex flex-wrap items-center gap-2.5">
@@ -1677,7 +1677,7 @@
                                             <a 
                                                 href="{{ route('proformas.pdf.cirugia_anestesiologia', [$proforma->id, $cir->id]) }}" 
                                                 target="_blank" 
-                                                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 transition-colors shadow-2xs"
+                                                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-2xs"
                                                 title="Imprimir Hoja de Anestesiología PDF"
                                             >
                                                 <i class="fas fa-print text-rose-600"></i>
@@ -1686,7 +1686,7 @@
                                             <a 
                                                 href="{{ route('proformas.pdf.cirugia_enfermeria', [$proforma->id, $cir->id]) }}" 
                                                 target="_blank" 
-                                                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 transition-colors shadow-2xs"
+                                                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-2xs"
                                                 title="Imprimir Hoja de Enfermería PDF"
                                             >
                                                 <i class="fas fa-print text-teal-600"></i>
@@ -1962,7 +1962,7 @@
                         @if ($recetasExternas->count() > 0)
                             <div class="space-y-4">
                                 @foreach ($recetasExternas as $re)
-                                    <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-850 shadow-xs hover:border-sky-300 dark:hover:border-sky-800 transition-colors">
+                                    <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 shadow-xs hover:border-sky-300 dark:hover:border-sky-800 transition-colors">
                                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
                                             <div class="flex items-center gap-2.5">
                                                 <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-600 text-white text-base shadow-sm">
@@ -2134,112 +2134,119 @@
                             </div>
                         </div>
 
-                        <!-- RECETA ACTIVA VIGENTE -->
-                        @if ($proforma->recetaActiva)
-                            <div class="p-5 rounded-2xl border-2 border-emerald-500/80 bg-emerald-50/40 dark:bg-slate-850 shadow-xs">
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-                                    <div class="flex items-center gap-2.5">
-                                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white text-base shadow-sm">
-                                            <i class="fas fa-check-circle"></i>
-                                        </span>
-                                        <div>
-                                            <div class="flex items-center gap-2">
-                                                <h4 class="font-bold text-sm text-slate-900 dark:text-white">
-                                                    Receta Médica Activa #{{ $proforma->recetaActiva->id }}
-                                                </h4>
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 animate-pulse">
-                                                    VIGENTE EN FARMACIA
+                        <!-- RECETAS ACTIVAS VIGENTES (PENDIENTES DE DESPACHO) -->
+                        @if ($proforma->recetasActivas->isNotEmpty())
+                            <div class="space-y-4">
+                                @foreach ($proforma->recetasActivas as $recActiva)
+                                    @php
+                                        $totalEstimadoReceta = $recActiva->detalles->sum(fn ($d) => $d->cantidad * (float) ($d->producto?->ultimo_precio_venta ?? 0));
+                                    @endphp
+                                    <div wire:key="receta-activa-{{ $recActiva->id }}" class="p-5 rounded-2xl border-2 border-emerald-500/80 bg-emerald-50/40 dark:bg-slate-800 shadow-xs">
+                                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                                            <div class="flex items-center gap-2.5">
+                                                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white text-base shadow-sm">
+                                                    <i class="fas fa-check-circle"></i>
                                                 </span>
+                                                <div>
+                                                    <div class="flex items-center gap-2">
+                                                        <h4 class="font-bold text-sm text-slate-900 dark:text-white">
+                                                            Receta Médica Activa #{{ $recActiva->id }}
+                                                        </h4>
+                                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 animate-pulse">
+                                                            VIGENTE EN FARMACIA
+                                                        </span>
+                                                    </div>
+                                                    <div class="text-xs text-slate-400 mt-0.5">
+                                                        Emitida por: <strong class="text-slate-700 dark:text-slate-300">Dr(a). {{ $recActiva->doctor->nombre_completo ?? 'Médico Tratante' }}</strong> • {{ $recActiva->created_at?->format('d/m/Y H:i') }}
+                                                    </div>
+                                                </div>
                                             </div>
-                                            <div class="text-xs text-slate-400 mt-0.5">
-                                                Emitida por: <strong class="text-slate-700 dark:text-slate-300">Dr(a). {{ $proforma->recetaActiva->doctor->nombre_completo ?? 'Médico Tratante' }}</strong> • {{ $proforma->recetaActiva->created_at?->format('d/m/Y H:i') }}
+
+                                            <div class="flex flex-col sm:items-end gap-2">
+                                                <div class="flex items-center gap-2">
+                                                    <a 
+                                                        href="{{ route('proformas.pdf.receta', [$proforma->id, $recActiva->id]) }}" 
+                                                        target="_blank"
+                                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                                                        title="Imprimir Receta #{{ $recActiva->id }} en PDF"
+                                                    >
+                                                        <i class="fas fa-file-pdf text-red-300"></i>
+                                                        <span>Imprimir Receta PDF</span>
+                                                    </a>
+                                                </div>
+                                                <div class="text-xs font-mono font-medium text-slate-500 dark:text-slate-400">
+                                                    Pauta Prescrita (Estimado Referencial): <span class="font-bold text-slate-700 dark:text-slate-200">Bs. {{ number_format($totalEstimadoReceta, 2) }}</span>
+                                                </div>
+                                                <div class="text-xs font-mono font-bold text-teal-600 dark:text-teal-400">
+                                                    Despachado en Farmacia (Cobrable): Bs. {{ number_format($subtotalFarmacia, 2) }}
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
 
-                                    <div class="flex flex-col sm:items-end gap-2">
-                                        <div class="flex items-center gap-2">
-                                            <a 
-                                                href="{{ route('proformas.pdf.receta', [$proforma->id, $proforma->recetaActiva->id]) }}" 
-                                                target="_blank"
-                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
-                                                title="Imprimir Receta Vigente en PDF"
-                                            >
-                                                <i class="fas fa-file-pdf text-red-300"></i>
-                                                <span>Imprimir Receta PDF</span>
-                                            </a>
-                                        </div>
-                                        <div class="text-xs font-mono font-medium text-slate-500 dark:text-slate-400">
-                                            Pauta Prescrita (Estimado Referencial): <span class="font-bold text-slate-700 dark:text-slate-200">Bs. {{ number_format($totalPrescripcionReferencial, 2) }}</span>
-                                        </div>
-                                        <div class="text-xs font-mono font-bold text-teal-600 dark:text-teal-400">
-                                            Despachado en Farmacia (Cobrable): Bs. {{ number_format($subtotalFarmacia, 2) }}
+                                        @if ($recActiva->observaciones)
+                                            <div class="mb-4 p-2.5 rounded-lg bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300">
+                                                <strong class="font-bold text-slate-800 dark:text-slate-200">Indicaciones Generales:</strong> {{ $recActiva->observaciones }}
+                                            </div>
+                                        @endif
+
+                                        <div class="overflow-x-auto">
+                                            <table class="w-full text-left text-xs">
+                                                <thead class="bg-emerald-100/50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold border-b border-emerald-200 dark:border-slate-700 uppercase tracking-wider text-[10px]">
+                                                    <tr>
+                                                        <th class="py-2.5 px-3">Medicamento / Fármaco</th>
+                                                        <th class="py-2.5 px-3 text-center">Cantidad</th>
+                                                        <th class="py-2.5 px-3">Posología e Indicaciones (Dosis / Horas / Días)</th>
+                                                        <th class="py-2.5 px-3 text-right">Precio Unitario</th>
+                                                        <th class="py-2.5 px-3 text-right">Subtotal</th>
+                                                        <th class="py-2.5 px-3 text-center">Estado Farmacia</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                                                    @foreach ($recActiva->detalles as $det)
+                                                        <tr class="hover:bg-white/60 dark:hover:bg-slate-800/60">
+                                                            <td class="py-2.5 px-3">
+                                                                <div class="font-bold text-slate-800 dark:text-white">
+                                                                    {{ $det->producto->nombre ?? 'Producto no encontrado' }}
+                                                                </div>
+                                                                <div class="text-[10px] text-slate-400">
+                                                                    {{ $det->producto?->unidad_medida ?? 'Presentación estándar' }}
+                                                                </div>
+                                                            </td>
+                                                            <td class="py-2.5 px-3 text-center font-bold font-mono text-xs">
+                                                                {{ $det->cantidad }}
+                                                            </td>
+                                                            <td class="py-2.5 px-3 text-slate-700 dark:text-slate-300">
+                                                                {{ $det->indicaciones }}
+                                                            </td>
+                                                            <td class="py-2.5 px-3 text-right font-mono text-slate-500">
+                                                                Bs. {{ number_format($det->producto?->ultimo_precio_venta ?? 0, 2) }}
+                                                            </td>
+                                                            <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-800 dark:text-emerald-400">
+                                                                Bs. {{ number_format($det->cantidad * ($det->producto?->ultimo_precio_venta ?? 0), 2) }}
+                                                            </td>
+                                                            <td class="py-2.5 px-3 text-center">
+                                                                @if ($det->despachado)
+                                                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                                                        <i class="fas fa-check me-1"></i> Despachado
+                                                                    </span>
+                                                                @else
+                                                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                                                                        <i class="fas fa-clock me-1"></i> Pendiente
+                                                                    </span>
+                                                                @endif
+                                                            </td>
+                                                        </tr>
+                                                    @endforeach
+                                                </tbody>
+                                            </table>
                                         </div>
                                     </div>
-                                </div>
-
-                                @if ($proforma->recetaActiva->observaciones)
-                                    <div class="mb-4 p-2.5 rounded-lg bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300">
-                                        <strong class="font-bold text-slate-800 dark:text-slate-200">Indicaciones Generales:</strong> {{ $proforma->recetaActiva->observaciones }}
-                                    </div>
-                                @endif
-
-                                <div class="overflow-x-auto">
-                                    <table class="w-full text-left text-xs">
-                                        <thead class="bg-emerald-100/50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold border-b border-emerald-200 dark:border-slate-700 uppercase tracking-wider text-[10px]">
-                                            <tr>
-                                                <th class="py-2.5 px-3">Medicamento / Fármaco</th>
-                                                <th class="py-2.5 px-3 text-center">Cantidad</th>
-                                                <th class="py-2.5 px-3">Posología e Indicaciones (Dosis / Horas / Días)</th>
-                                                <th class="py-2.5 px-3 text-right">Precio Unitario</th>
-                                                <th class="py-2.5 px-3 text-right">Subtotal</th>
-                                                <th class="py-2.5 px-3 text-center">Estado Farmacia</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-                                            @foreach ($proforma->recetaActiva->detalles as $det)
-                                                <tr class="hover:bg-white/60 dark:hover:bg-slate-800/60">
-                                                    <td class="py-2.5 px-3">
-                                                        <div class="font-bold text-slate-800 dark:text-white">
-                                                            {{ $det->producto->nombre ?? 'Producto no encontrado' }}
-                                                        </div>
-                                                        <div class="text-[10px] text-slate-400">
-                                                            {{ $det->producto?->unidad_medida ?? 'Presentación estándar' }}
-                                                        </div>
-                                                    </td>
-                                                    <td class="py-2.5 px-3 text-center font-bold font-mono text-xs">
-                                                        {{ $det->cantidad }}
-                                                    </td>
-                                                    <td class="py-2.5 px-3 text-slate-700 dark:text-slate-300">
-                                                        {{ $det->indicaciones }}
-                                                    </td>
-                                                    <td class="py-2.5 px-3 text-right font-mono text-slate-500">
-                                                        Bs. {{ number_format($det->producto?->ultimo_precio_venta ?? 0, 2) }}
-                                                    </td>
-                                                    <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-800 dark:text-emerald-400">
-                                                        Bs. {{ number_format($det->cantidad * ($det->producto?->ultimo_precio_venta ?? 0), 2) }}
-                                                    </td>
-                                                    <td class="py-2.5 px-3 text-center">
-                                                        @if ($det->despachado)
-                                                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                                                                <i class="fas fa-check me-1"></i> Despachado
-                                                            </span>
-                                                        @else
-                                                            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800">
-                                                                <i class="fas fa-clock me-1"></i> Pendiente
-                                                            </span>
-                                                        @endif
-                                                    </td>
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-                                </div>
+                                @endforeach
                             </div>
                         @else
                             <div class="p-6 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center text-slate-400">
                                 <i class="fas fa-prescription-bottle text-3xl mb-2 text-slate-300 dark:text-slate-600"></i>
-                                <p class="font-medium text-slate-700 dark:text-slate-200">No hay receta activa vigente para este paciente.</p>
+                                <p class="font-medium text-slate-700 dark:text-slate-200">No hay recetas activas con despacho pendiente para este paciente.</p>
                                 <p class="text-xs text-slate-400 mt-1">Prescriba una receta para que farmacia proceda al despacho de medicamentos.</p>
                                 @if ($proforma->estado !== 'Pagada')
                                     @permiso('emitir-receta')
@@ -3934,7 +3941,7 @@
                             <a 
                                 href="{{ route('proformas.pdf.historia_clinica', $proforma->id) }}" 
                                 target="_blank"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 transition-colors shadow-2xs"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-2xs"
                                 title="Imprimir Historia Clínica Oficial en PDF"
                             >
                                 <i class="fas fa-print text-xs text-teal-600"></i>
@@ -3966,7 +3973,7 @@
                         </div>
 
                         <!-- 1. Filiación Complementaria -->
-                        <div class="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800">
+                        <div class="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-800">
                             <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-3">
                                 <i class="fas fa-id-card text-teal-600 dark:text-teal-400 me-1"></i> Filiación Complementaria
                             </span>
@@ -4032,35 +4039,35 @@
                             <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2">
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">MENARCA</label>
-                                    <input type="text" wire:model="hc_menarca" placeholder="Ej. 13 a." class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                    <input type="text" wire:model="hc_menarca" placeholder="Ej. 13 a." class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">FUM</label>
-                                    <input type="text" wire:model="hc_fum" placeholder="Ej. 12/04/24" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                    <input type="text" wire:model="hc_fum" placeholder="Ej. 12/04/24" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">G</label>
-                                    <input type="text" wire:model="hc_gestas" placeholder="0" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                    <input type="text" wire:model="hc_gestas" placeholder="0" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">P</label>
-                                    <input type="text" wire:model="hc_partos" placeholder="0" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                    <input type="text" wire:model="hc_partos" placeholder="0" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">C</label>
-                                    <input type="text" wire:model="hc_cesareas" placeholder="0" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                    <input type="text" wire:model="hc_cesareas" placeholder="0" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">A</label>
-                                    <input type="text" wire:model="hc_abortos" placeholder="0" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                    <input type="text" wire:model="hc_abortos" placeholder="0" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">PAP</label>
-                                    <input type="text" wire:model="hc_pap" placeholder="Negativo" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                    <input type="text" wire:model="hc_pap" placeholder="Negativo" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Otros</label>
-                                    <input type="text" wire:model="hc_gineco_otros" placeholder="Regular" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                    <input type="text" wire:model="hc_gineco_otros" placeholder="Regular" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                 </div>
                             </div>
                         </div>
@@ -4071,34 +4078,34 @@
                                 <i class="fas fa-heartbeat text-rose-500 me-1"></i> Examen Físico y Signos Vitales
                             </span>
 
-                            <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+                            <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-800">
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">PA (mmHg)</label>
-                                    <input type="text" wire:model="hc_pa" placeholder="120/80" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                    <input type="text" wire:model="hc_pa" placeholder="120/80" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">FC (lpm)</label>
-                                    <input type="text" wire:model="hc_fc" placeholder="75" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                    <input type="text" wire:model="hc_fc" placeholder="75" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">FR (rpm)</label>
-                                    <input type="text" wire:model="hc_fr" placeholder="18" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                    <input type="text" wire:model="hc_fr" placeholder="18" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">T (°C)</label>
-                                    <input type="text" wire:model="hc_temperatura" placeholder="36.5" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                    <input type="text" wire:model="hc_temperatura" placeholder="36.5" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">SatO2 (%)</label>
-                                    <input type="text" wire:model="hc_sato2" placeholder="98" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                    <input type="text" wire:model="hc_sato2" placeholder="98" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">P (kg)</label>
-                                    <input type="text" wire:model.live.debounce.400ms="hc_peso" placeholder="70" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                    <input type="text" wire:model.live.debounce.400ms="hc_peso" placeholder="70" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">T (cm)</label>
-                                    <input type="text" wire:model.live.debounce.400ms="hc_talla" placeholder="170" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                    <input type="text" wire:model.live.debounce.400ms="hc_talla" placeholder="170" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">IMC</label>
@@ -4134,7 +4141,7 @@
                             <a 
                                 href="{{ route('proformas.pdf.historia_clinica', $proforma->id) }}" 
                                 target="_blank"
-                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 transition-colors"
+                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
                             >
                                 <i class="fas fa-print text-teal-600"></i>
                                 <span>Imprimir Documento PDF</span>
@@ -4188,7 +4195,7 @@
                             <a 
                                 href="{{ route('proformas.pdf.epicrisis', $proforma->id) }}" 
                                 target="_blank"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 transition-colors shadow-2xs"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-2xs"
                                 title="Imprimir Epicrisis Oficial en PDF"
                             >
                                 <i class="fas fa-print text-xs text-cyan-600"></i>
@@ -4220,7 +4227,7 @@
                         </div>
 
                         <!-- 1. Parámetros de Internación / Ubicación y Salida -->
-                        <div class="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800">
+                        <div class="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-800">
                             <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-3">
                                 <i class="fas fa-hospital-user text-cyan-600 dark:text-cyan-400 me-1"></i> Parámetros de Estancia y Salida
                             </span>
@@ -4360,7 +4367,7 @@
                             <a 
                                 href="{{ route('proformas.pdf.epicrisis', $proforma->id) }}" 
                                 target="_blank"
-                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 transition-colors"
+                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
                             >
                                 <i class="fas fa-print text-cyan-600"></i>
                                 <span>Imprimir Documento PDF</span>
@@ -4415,7 +4422,7 @@
                                 <a 
                                     href="{{ route('proformas.pdf.cirugia', [$proforma->id, $cirugia_id_en_edicion]) }}" 
                                     target="_blank"
-                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 transition shadow-2xs"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-2xs"
                                     title="Imprimir PDF del Descargo"
                                 >
                                     <i class="fas fa-print text-rose-600"></i>
@@ -4448,7 +4455,7 @@
                         </div>
 
                         <!-- 1. IDENTIFICACIÓN Y COBERTURA DE LA CIRUGÍA -->
-                        <div class="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800">
+                        <div class="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-800">
                             <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-3">
                                 <i class="fas fa-id-card-alt text-rose-600 dark:text-rose-400 me-1"></i> Identificación y Régimen de la Intervención
                             </span>
@@ -4562,38 +4569,38 @@
                             </div>
 
                             <!-- Grilla de Tiempos de Quirófano, Anestesia y Cirugía -->
-                            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+                            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-800">
                                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 block mb-2">
                                     <i class="fas fa-clock text-rose-500 me-1"></i> Tiempos Quirúrgicos y Técnica Anestésica
                                 </span>
                                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
                                     <div>
                                         <label class="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Ingreso Quirófano</label>
-                                        <input type="time" wire:model="cir_hora_ingreso_quirofano" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                        <input type="time" wire:model="cir_hora_ingreso_quirofano" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Salida Quirófano</label>
-                                        <input type="time" wire:model="cir_hora_salida_quirofano" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                        <input type="time" wire:model="cir_hora_salida_quirofano" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Inicio Anestesia</label>
-                                        <input type="time" wire:model="cir_hora_inicio_anestesia" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                        <input type="time" wire:model="cir_hora_inicio_anestesia" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Fin Anestesia</label>
-                                        <input type="time" wire:model="cir_hora_fin_anestesia" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                        <input type="time" wire:model="cir_hora_fin_anestesia" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Inicio Cirugía</label>
-                                        <input type="time" wire:model="cir_hora_inicio_cirugia" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                        <input type="time" wire:model="cir_hora_inicio_cirugia" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Fin Cirugía</label>
-                                        <input type="time" wire:model="cir_hora_fin_cirugia" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                        <input type="time" wire:model="cir_hora_fin_cirugia" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                     </div>
                                 </div>
 
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 pt-2 border-t border-slate-200 dark:border-slate-750">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 pt-2 border-t border-slate-200 dark:border-slate-700">
                                     <div>
                                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tipo de Anestesia</label>
                                         <input type="text" wire:model="cir_tipo_anestesia" placeholder="Ej. General Balanceada, Raquídea, Epidural, Local..." class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
@@ -4607,7 +4614,7 @@
                         </div>
 
                         <!-- 3. PERSONAL QUE INTERVIENE (ENCARGADOS) -->
-                        <div class="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800">
+                        <div class="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-800">
                             <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-3">
                                 <i class="fas fa-user-md text-rose-600 dark:text-rose-400 me-1"></i> Personal Quirúrgico Interviniente (Equipo Responsable)
                             </span>
@@ -4670,7 +4677,7 @@
                         </div>
 
                         <!-- 4. MEDICAMENTOS E INSUMOS UTILIZADOS (DESCARGO VINCULADO A RECETA) -->
-                        <div class="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800 space-y-3">
+                        <div class="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-800 space-y-3">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <div>
                                     <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
@@ -4687,7 +4694,7 @@
                             </div>
 
                             <!-- Barra de Adición Rápida de Medicamentos -->
-                            <div class="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-750 space-y-2">
+                            <div class="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2">
                                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
                                     <!-- Buscador de Medicamento -->
                                     <div class="sm:col-span-4 relative">
@@ -4697,14 +4704,14 @@
                                                 type="text" 
                                                 wire:model.live.debounce.300ms="buscarMedicamentoCirugia" 
                                                 placeholder="Escriba nombre del medicamento..." 
-                                                class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-850 p-2 shadow-2xs pr-8"
+                                                class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs pr-8"
                                             >
                                             <i class="fas fa-search absolute right-2.5 top-2.5 text-slate-400 text-xs"></i>
                                         </div>
 
                                         <!-- Desplegable predictivo de productos -->
                                         @if (! empty($buscarMedicamentoCirugia) && ! $cir_medicamento_producto_id && $sugerenciasMedicamentosCirugia->count() > 0)
-                                            <div class="absolute z-30 left-0 right-0 mt-1 max-h-48 overflow-y-auto bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl divide-y divide-slate-100 dark:divide-slate-800">
+                                            <div class="absolute z-30 left-0 right-0 mt-1 max-h-48 overflow-y-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl divide-y divide-slate-100 dark:divide-slate-800">
                                                 @foreach ($sugerenciasMedicamentosCirugia as $p)
                                                     <button 
                                                         type="button" 
@@ -4727,7 +4734,7 @@
                                     <!-- Hoja / Área -->
                                     <div class="sm:col-span-2">
                                         <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-0.5">Hoja / Área</label>
-                                        <select wire:model="cir_medicamento_area" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-850 p-2 shadow-2xs">
+                                        <select wire:model="cir_medicamento_area" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                             <option value="Anestesiología">Anestesiología</option>
                                             <option value="Enfermería">Enfermería</option>
                                         </select>
@@ -4736,7 +4743,7 @@
                                     <!-- Sección de Procedencia -->
                                     <div class="sm:col-span-3">
                                         <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-0.5">Sección de Origen *</label>
-                                        <select wire:model="cir_medicamento_seccion_id" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-850 p-2 shadow-2xs">
+                                        <select wire:model="cir_medicamento_seccion_id" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                             @foreach ($seccionesSucursal as $sec)
                                                 <option value="{{ $sec->id }}">{{ $sec->nombre }}</option>
                                             @endforeach
@@ -4746,18 +4753,18 @@
                                     <!-- Cantidad -->
                                     <div class="sm:col-span-1">
                                         <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-0.5">Cant.</label>
-                                        <input type="number" min="1" wire:model="cir_medicamento_cantidad" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-850 p-2 shadow-2xs text-center font-bold">
+                                        <input type="number" min="1" wire:model="cir_medicamento_cantidad" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs text-center font-bold">
                                     </div>
 
                                     <!-- Precio Unitario (Bs.) -->
                                     <div class="sm:col-span-2">
                                         <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-0.5">P. Unit. (Bs.)</label>
-                                        <input type="number" step="0.01" min="0" wire:model="cir_medicamento_costo_unitario" placeholder="0.00" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-850 p-2 shadow-2xs text-right font-mono font-bold text-slate-800 dark:text-slate-200">
+                                        <input type="number" step="0.01" min="0" wire:model="cir_medicamento_costo_unitario" placeholder="0.00" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs text-right font-mono font-bold text-slate-800 dark:text-slate-200">
                                     </div>
                                 </div>
 
                                 <div class="flex items-center justify-between gap-2 pt-1">
-                                    <input type="text" wire:model="cir_medicamento_indicaciones" placeholder="Indicaciones o notas posológicas opcionales..." class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-850 p-2 shadow-2xs">
+                                    <input type="text" wire:model="cir_medicamento_indicaciones" placeholder="Indicaciones o notas posológicas opcionales..." class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                     <button 
                                         type="button" 
                                         wire:click="agregarMedicamentoACirugia" 
@@ -4771,7 +4778,7 @@
 
                             <!-- Tabla Acumulativa de Medicamentos e Insumos en la Cirugía -->
                             @if (count($cola_medicamentos_cirugia) > 0)
-                                <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-750 max-h-56 overflow-y-auto">
+                                <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 max-h-56 overflow-y-auto">
                                     <table class="w-full text-left text-xs">
                                         <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] uppercase sticky top-0">
                                             <tr>
@@ -4825,7 +4832,7 @@
                         </div>
 
                         <!-- 5. EQUIPOS ESPECIALES Y SOLICITUDES (HOJA DE ENFERMERÍA) -->
-                        <div class="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800 space-y-3">
+                        <div class="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-800 space-y-3">
                             <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
                                 <i class="fas fa-microchip text-rose-600 dark:text-rose-400 me-1"></i> Equipos Especiales y Solicitudes de Quirófano (Hoja de Enfermería)
                             </span>
@@ -4876,15 +4883,15 @@
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
                                 <div>
                                     <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Uso Material - Importadora</label>
-                                    <input type="text" wire:model="cir_material_importadora" placeholder="Detalle de importadora..." class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                    <input type="text" wire:model="cir_material_importadora" placeholder="Detalle de importadora..." class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Patología</label>
-                                    <input type="text" wire:model="cir_patologia" placeholder="Muestras a patología..." class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                    <input type="text" wire:model="cir_patologia" placeholder="Muestras a patología..." class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Otros Equipos / Observaciones</label>
-                                    <input type="text" wire:model="cir_otros_equipos" placeholder="Equipamiento adicional..." class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                    <input type="text" wire:model="cir_otros_equipos" placeholder="Equipamiento adicional..." class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                 </div>
                             </div>
                         </div>
@@ -5043,7 +5050,7 @@
 
                     <form wire:submit="agregarServicio" class="p-6 space-y-4">
                         <!-- Selector y Datos del Servicio -->
-                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850/60 border border-slate-200 dark:border-slate-800 space-y-3">
+                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-3">
                             <!-- Buscador reactivo de Servicio o Ficha de Selección -->
                             @if ($nuevo_servicio_id && $servicioSeleccionado)
                                 <div class="p-3 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 flex items-center justify-between">
@@ -5140,7 +5147,7 @@
                                 <button 
                                     type="button" 
                                     wire:click="agregarServicioACola" 
-                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950 dark:text-indigo-300 text-xs font-bold border border-indigo-200 dark:border-indigo-800 transition-colors cursor-pointer"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950 dark:hover:bg-indigo-900/80 dark:text-indigo-300 text-xs font-bold border border-indigo-200 dark:border-indigo-800 transition-colors cursor-pointer"
                                 >
                                     <i class="fas fa-plus"></i>
                                     <span>Añadir a la cola</span>
@@ -5154,7 +5161,7 @@
                                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                                     Servicios en cola para registrar ({{ count($cola_servicios) }}):
                                 </span>
-                                <div class="max-h-44 overflow-y-auto space-y-1.5 border border-slate-200 dark:border-slate-800 rounded-lg p-2 bg-slate-50/50 dark:bg-slate-850/50">
+                                <div class="max-h-44 overflow-y-auto space-y-1.5 border border-slate-200 dark:border-slate-800 rounded-lg p-2 bg-slate-50/50 dark:bg-slate-800/50">
                                     @foreach ($cola_servicios as $idx => $cs)
                                         <div class="flex items-center justify-between p-2 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
                                             <div>
@@ -5221,7 +5228,7 @@
                     </div>
 
                     <form wire:submit="agregarSolicitud" class="p-6 space-y-4">
-                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850/60 border border-slate-200 dark:border-slate-800 space-y-3">
+                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-3">
                             <div>
                                 <label for="nuevo_tipo_solicitud_id" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
                                     Tipo de Examen / Estudio
@@ -5238,7 +5245,7 @@
                                 <label for="nuevo_solicitud_observaciones" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
                                     Indicaciones o Motivo del Examen
                                 </label>
-                                <input type="text" id="nuevo_solicitud_observaciones" wire:model="nuevo_solicitud_observaciones" placeholder="Detalles de la orden o informe..." class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                <input type="text" id="nuevo_solicitud_observaciones" wire:model="nuevo_solicitud_observaciones" placeholder="Detalles de la orden o informe..." class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                             </div>
 
                             <div
@@ -5280,7 +5287,7 @@
                                     wire:click="agregarSolicitudACola" 
                                     wire:loading.attr="disabled"
                                     wire:target="nuevo_solicitud_archivo, agregarSolicitudACola"
-                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-950 dark:text-blue-300 text-xs font-bold border border-blue-200 dark:border-blue-800 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-950 dark:hover:bg-blue-900/80 dark:text-blue-300 text-xs font-bold border border-blue-200 dark:border-blue-800 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     <i class="fas fa-plus"></i>
                                     <span>Añadir a la cola</span>
@@ -5294,7 +5301,7 @@
                                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                                     Exámenes en cola para registrar ({{ count($cola_solicitudes) }}):
                                 </span>
-                                <div class="max-h-44 overflow-y-auto space-y-1.5 border border-slate-200 dark:border-slate-800 rounded-lg p-2 bg-slate-50/50 dark:bg-slate-850/50">
+                                <div class="max-h-44 overflow-y-auto space-y-1.5 border border-slate-200 dark:border-slate-800 rounded-lg p-2 bg-slate-50/50 dark:bg-slate-800/50">
                                     @foreach ($cola_solicitudes as $idx => $csol)
                                         <div class="flex items-center justify-between p-2 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
                                             <div>
@@ -5456,20 +5463,20 @@
                     </div>
 
                     <form wire:submit="agregarEventoCalendario" class="p-6 space-y-4">
-                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850/60 border border-slate-200 dark:border-slate-800 space-y-3">
+                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-3">
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
                                     <label for="nuevo_evento_fecha" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
                                         Fecha
                                     </label>
-                                    <input type="date" id="nuevo_evento_fecha" wire:model="nuevo_evento_fecha" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                    <input type="date" id="nuevo_evento_fecha" wire:model="nuevo_evento_fecha" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                 </div>
 
                                 <div>
                                     <label for="nuevo_evento_hora" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
                                         Hora
                                     </label>
-                                    <input type="time" id="nuevo_evento_hora" wire:model="nuevo_evento_hora" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                    <input type="time" id="nuevo_evento_hora" wire:model="nuevo_evento_hora" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                 </div>
                             </div>
 
@@ -5478,14 +5485,14 @@
                                     <label for="nuevo_evento_descripcion" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
                                         Descripción de la Actividad
                                     </label>
-                                    <input type="text" id="nuevo_evento_descripcion" wire:model="nuevo_evento_descripcion" placeholder="Ej. Pase de visita, curación, suero..." class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                    <input type="text" id="nuevo_evento_descripcion" wire:model="nuevo_evento_descripcion" placeholder="Ej. Pase de visita, curación, suero..." class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                 </div>
 
                                 <div>
                                     <label for="nuevo_evento_estado" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
                                         Estado
                                     </label>
-                                    <select id="nuevo_evento_estado" wire:model="nuevo_evento_estado" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 shadow-2xs">
+                                    <select id="nuevo_evento_estado" wire:model="nuevo_evento_estado" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 shadow-2xs">
                                         <option value="Programado">Programado</option>
                                         <option value="Realizado">Realizado</option>
                                     </select>
@@ -5496,7 +5503,7 @@
                                 <button 
                                     type="button" 
                                     wire:click="agregarEventoACola" 
-                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-50 text-purple-700 hover:bg-purple-100 dark:bg-purple-950 dark:text-purple-300 text-xs font-bold border border-purple-200 dark:border-purple-800 transition-colors cursor-pointer"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-50 text-purple-700 hover:bg-purple-100 dark:bg-purple-950 dark:hover:bg-purple-900/80 dark:text-purple-300 text-xs font-bold border border-purple-200 dark:border-purple-800 transition-colors cursor-pointer"
                                 >
                                     <i class="fas fa-plus"></i>
                                     <span>Añadir al cronograma</span>
@@ -5510,7 +5517,7 @@
                                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                                     Actividades en cola para registrar ({{ count($cola_eventos) }}):
                                 </span>
-                                <div class="max-h-44 overflow-y-auto space-y-1.5 border border-slate-200 dark:border-slate-800 rounded-lg p-2 bg-slate-50/50 dark:bg-slate-850/50">
+                                <div class="max-h-44 overflow-y-auto space-y-1.5 border border-slate-200 dark:border-slate-800 rounded-lg p-2 bg-slate-50/50 dark:bg-slate-800/50">
                                     @foreach ($cola_eventos as $idx => $cev)
                                         <div class="flex items-center justify-between p-2 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
                                             <div class="flex items-center gap-2">
@@ -5600,7 +5607,7 @@
                                 </label>
                                 <select 
                                     wire:model="receta_externa_medico_id" 
-                                    class="w-full text-xs rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-850 text-slate-800 dark:text-slate-200 focus:border-sky-500 focus:ring-sky-500"
+                                    class="w-full text-xs rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:border-sky-500 focus:ring-sky-500"
                                 >
                                     <option value="">-- Seleccionar médico (opcional) --</option>
                                     @foreach ($personalClinica as $med)
@@ -5617,7 +5624,7 @@
                                     wire:model="receta_externa_medico_nombre" 
                                     type="text" 
                                     placeholder="Ej: Dr. Roberto Gómez (si no está registrado)"
-                                    class="w-full text-xs rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-850 text-slate-800 dark:text-slate-200 focus:border-sky-500 focus:ring-sky-500"
+                                    class="w-full text-xs rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:border-sky-500 focus:ring-sky-500"
                                 >
                             </div>
                         </div>
@@ -5630,7 +5637,7 @@
                                 wire:model="receta_externa_diagnostico" 
                                 type="text" 
                                 placeholder="Diagnóstico clínico o motivo de la prescripción..."
-                                class="w-full text-xs rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-850 text-slate-800 dark:text-slate-200 focus:border-sky-500 focus:ring-sky-500"
+                                class="w-full text-xs rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:border-sky-500 focus:ring-sky-500"
                             >
                         </div>
 
@@ -5763,7 +5770,7 @@
                                 wire:model="receta_externa_observaciones" 
                                 rows="2" 
                                 placeholder="Instrucciones al paciente, farmacias recomendadas, marcas sugeridas o precauciones..."
-                                class="w-full text-xs rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-850 text-slate-800 dark:text-slate-200 focus:border-sky-500 focus:ring-sky-500"
+                                class="w-full text-xs rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:border-sky-500 focus:ring-sky-500"
                             ></textarea>
                         </div>
                     </div>
@@ -5773,7 +5780,7 @@
                         <button 
                             wire:click="cerrarModalRecetaExterna" 
                             type="button" 
-                            class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-750 text-xs font-semibold transition-colors cursor-pointer"
+                            class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold transition-colors cursor-pointer"
                         >
                             Cancelar
                         </button>
@@ -5838,7 +5845,7 @@
                         </div>
 
                         <!-- Sección: Búsqueda y Selección de Medicamento con Control de Stock -->
-                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850/60 border border-slate-200 dark:border-slate-800 space-y-3">
+                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-3">
                             <span class="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400 block flex items-center justify-between">
                                 <span><i class="fas fa-pills me-1"></i> Agregar Medicamento a la Receta</span>
                                 <span class="text-[11px] font-normal text-slate-500 dark:text-slate-400">Control estricto de existencias</span>
@@ -5884,12 +5891,17 @@
                                             type="text" 
                                             wire:model.live.debounce.300ms="buscarMedicamentoReceta" 
                                             placeholder="Escriba el nombre comercial, principio activo o marca del fármaco..." 
-                                            class="w-full pl-9 pr-3 py-2 text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-teal-500 shadow-2xs"
+                                            class="w-full pl-9 pr-8 py-2 text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-teal-500 shadow-2xs"
                                         >
+                                        @if ($buscarMedicamentoReceta)
+                                            <button type="button" wire:click="$set('buscarMedicamentoReceta', '')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs p-1 cursor-pointer">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        @endif
                                     </div>
 
                                     @if ($sugerenciasMedicamentosReceta->isNotEmpty())
-                                        <div class="absolute left-0 right-0 mt-1 max-h-52 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-2xl divide-y divide-slate-100 dark:divide-slate-700/60 z-30">
+                                        <div class="absolute left-0 right-0 mt-1 max-h-52 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl divide-y divide-slate-100 dark:divide-slate-800 z-30">
                                             @foreach ($sugerenciasMedicamentosReceta as $sug)
                                                 @php
                                                     $stockTotal = (int) $sug->lotes->sum('cantidad_actual');
@@ -5920,7 +5932,7 @@
                                             @endforeach
                                         </div>
                                     @elseif (strlen(trim($buscarMedicamentoReceta)) >= 2)
-                                        <div class="absolute left-0 right-0 mt-1 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-xl text-center text-xs text-slate-500 z-30">
+                                        <div class="absolute left-0 right-0 mt-1 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl text-center text-xs text-slate-500 dark:text-slate-400 z-30">
                                             No se encontraron medicamentos coincidentes en farmacia.
                                         </div>
                                     @endif
@@ -5952,7 +5964,7 @@
 
                                 <div class="sm:col-span-6">
                                     <label for="receta_nuevo_indicaciones" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
-                                        Horarios / Posología / Indicación <span class="text-rose-500">*</span>
+                                        Horarios / Posología / Indicación {{-- <span class="text-rose-500">*</span> --}}
                                     </label>
                                     <input 
                                         type="text" 
@@ -6099,15 +6111,15 @@
                                 wire:model.live="consumo_seccion_id" 
                                 class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 focus:ring-2 focus:ring-amber-500 font-medium"
                             >
-                                @foreach ($seccionesSucursal as $sec)
+                                @foreach ($seccionesNoFarmacia as $sec)
                                     <option value="{{ $sec->id }}">
-                                        {{ $sec->nombre }} {{ $sec->es_almacen_principal ? '(Almacén Principal)' : '' }}
+                                        {{ $sec->nombre }}
                                     </option>
                                 @endforeach
                             </select>
                         </div>
 
-                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850/60 border border-slate-200 dark:border-slate-800 space-y-3">
+                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-3">
                             <!-- Buscador reactivo de Insumo / Material o Ficha de Selección -->
                             @if ($consumo_producto_id && $productoConsumoSeleccionado)
                                 <div class="p-3 rounded-xl bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 flex items-center justify-between">
@@ -6146,17 +6158,17 @@
                                             type="text" 
                                             wire:model.live.debounce.250ms="buscarInsumoConsumo" 
                                             placeholder="Escriba para buscar por nombre o descripción..." 
-                                            class="w-full pl-9 pr-8 py-2 text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-teal-500 shadow-2xs"
+                                            class="w-full pl-9 pr-8 py-2 text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-teal-500 shadow-2xs"
                                         >
                                         @if ($buscarInsumoConsumo)
-                                            <button type="button" wire:click="$set('buscarInsumoConsumo', '')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs p-1">
+                                            <button type="button" wire:click="$set('buscarInsumoConsumo', '')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs p-1 cursor-pointer">
                                                 <i class="fas fa-times"></i>
                                             </button>
                                         @endif
                                     </div>
 
                                     <!-- Resultados reactivos de insumos con stock -->
-                                    <div class="max-h-44 overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-lg divide-y divide-slate-100 dark:divide-slate-700/60">
+                                    <div class="max-h-44 overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg divide-y divide-slate-100 dark:divide-slate-800">
                                         @forelse ($productosParaConsumo as $pCons)
                                             @php
                                                 $stkEnSec = $pCons->lotes->sum(fn ($l) => $l->stockEnSeccion($consumo_seccion_id));
@@ -6212,12 +6224,12 @@
                                     <label for="consumo_precio_unitario" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
                                         Precio (Bs.)
                                     </label>
-                                    <input type="number" step="0.01" id="consumo_precio_unitario" wire:model="consumo_precio_unitario" class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-amber-500 p-2 shadow-2xs @error('consumo_precio_unitario') border-rose-500 @enderror">
+                                    <input type="number" step="0.01" min="0" id="consumo_precio_unitario" wire:model.live="consumo_precio_unitario" class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-amber-500 p-2 shadow-2xs @error('consumo_precio_unitario') border-rose-500 @enderror">
                                     @error('consumo_precio_unitario') <p class="text-[11px] text-rose-500 mt-1">{{ $message }}</p> @enderror
                                 </div>
                             </div>
 
-                            <div class="flex items-center justify-between text-xs px-1 text-slate-500">
+                            <div class="flex items-center justify-between text-xs px-1 text-slate-500 dark:text-slate-400">
                                 <span>Subtotal línea:</span>
                                 <span class="font-mono font-bold text-amber-600 dark:text-amber-400">
                                     Bs. {{ number_format(((int) ($consumo_cantidad ?: 0)) * ((float) ($consumo_precio_unitario ?: 0)), 2) }}
@@ -6226,16 +6238,16 @@
 
                             <div>
                                 <label for="consumo_observaciones" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-                                    Observaciones de Uso
+                                    Observaciones / Detalle de Uso
                                 </label>
-                                <input type="text" id="consumo_observaciones" wire:model="consumo_observaciones" placeholder="Ej. Curación de herida, colocación de vía..." class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-amber-500 p-2 shadow-2xs">
+                                <input type="text" id="consumo_observaciones" wire:model="consumo_observaciones" placeholder="Ej. Curación de herida, colocación de vía..." class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-amber-500 p-2 shadow-2xs">
                             </div>
 
                             <div class="flex justify-end pt-1">
                                 <button 
                                     type="button" 
                                     wire:click="agregarConsumoACola" 
-                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950 dark:text-amber-300 text-xs font-bold border border-amber-200 dark:border-amber-800 transition-colors cursor-pointer"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-950 dark:hover:bg-amber-900/80 dark:text-amber-300 text-xs font-bold border border-amber-200 dark:border-amber-800 transition-colors cursor-pointer"
                                 >
                                     <i class="fas fa-plus"></i>
                                     <span>Añadir a la lista</span>
@@ -6249,7 +6261,7 @@
                                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                                     Insumos listos para cargar ({{ count($cola_consumos) }}):
                                 </span>
-                                <div class="max-h-40 overflow-y-auto space-y-1.5 border border-slate-200 dark:border-slate-800 rounded-lg p-2 bg-slate-50/50 dark:bg-slate-850/50">
+                                <div class="max-h-40 overflow-y-auto space-y-1.5 border border-slate-200 dark:border-slate-800 rounded-lg p-2 bg-slate-50/50 dark:bg-slate-800/50">
                                     @foreach ($cola_consumos as $idx => $cc)
                                         <div class="flex items-center justify-between p-2 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
                                             <div class="space-y-0.5">
@@ -6349,43 +6361,45 @@
                                     wire:model.live="despacho_seccion_defecto_id" 
                                     class="w-full text-xs rounded-lg border-teal-300 dark:border-teal-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 focus:ring-2 focus:ring-teal-500 font-medium"
                                 >
-                                    @foreach ($seccionesSucursal as $sec)
+                                    @foreach ($seccionesNoFarmacia as $sec)
                                         <option value="{{ $sec->id }}">
-                                            {{ $sec->nombre }} {{ $sec->es_almacen_principal ? '(Principal)' : '' }}
+                                            {{ $sec->nombre }}
                                         </option>
                                     @endforeach
                                 </select>
                             </div>
                         </div>
 
-                        <!-- SECCIÓN 1: FÁRMACOS DE LA RECETA ACTIVA -->
+                        <!-- SECCIÓN 1: FÁRMACOS DE LAS RECETAS ACTIVAS -->
                         <div>
                             <div class="flex items-center justify-between pb-2 mb-3 border-b border-slate-200 dark:border-slate-800">
                                 <div class="flex items-center gap-2">
                                     <span class="w-6 h-6 rounded-full bg-teal-100 dark:bg-teal-950/80 text-teal-700 dark:text-teal-300 font-bold flex items-center justify-center text-xs">1</span>
                                     <h4 class="font-bold text-slate-800 dark:text-slate-200 text-sm">
                                         Medicamentos Prescritos
-                                        @if ($proforma->recetaActiva)
-                                            <span class="text-teal-600 dark:text-teal-400 font-mono font-normal text-xs">(Receta #{{ $proforma->recetaActiva->id }})</span>
+                                        @if ($proforma->recetasActivas->isNotEmpty())
+                                            <span class="text-teal-600 dark:text-teal-400 font-mono font-normal text-xs">
+                                                ({{ $proforma->recetasActivas->count() === 1 ? 'Receta #'.$proforma->recetasActivas->first()->id : $proforma->recetasActivas->count().' Recetas Activas' }})
+                                            </span>
                                         @endif
                                     </h4>
                                 </div>
-                                @if ($proforma->recetaActiva)
+                                @if ($proforma->recetasActivas->count() === 1)
                                     <span class="text-[11px] text-slate-400">
-                                        Prescrita por: Dr(a). {{ $proforma->recetaActiva->doctor?->nombre_completo ?? 'Médico Tratante' }}
+                                        Prescrita por: Dr(a). {{ $proforma->recetasActivas->first()->doctor?->nombre_completo ?? 'Médico Tratante' }}
                                     </span>
                                 @endif
                             </div>
 
-                            @if (! $proforma->recetaActiva)
+                            @if ($proforma->recetasActivas->isEmpty())
                                 <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-center">
                                     <i class="fas fa-info-circle text-base text-slate-400 mb-1 block"></i>
-                                    Esta proforma no cuenta actualmente con una receta médica activa. Puede dispensar insumos y medicamentos extras en la siguiente sección.
+                                    Esta proforma no cuenta actualmente con recetas médicas activas pendientes de despacho. Puede dispensar insumos y medicamentos extras en la siguiente sección.
                                 </div>
                             @elseif (empty($despachosItems))
                                 <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 text-emerald-800 dark:text-emerald-300 text-center font-medium">
                                     <i class="fas fa-check-circle text-base text-emerald-600 mb-1 block"></i>
-                                    Todos los fármacos prescritos en esta receta ya han sido despachados en su totalidad.
+                                    Todos los fármacos prescritos en las recetas activas ya han sido despachados en su totalidad.
                                 </div>
                             @else
                                 <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
@@ -6397,15 +6411,28 @@
                                                 <th class="py-2.5 px-3 text-center">Entregado</th>
                                                 <th class="py-2.5 px-3 text-center">Saldo</th>
                                                 <th class="py-2.5 px-3 w-40">Área Origen</th>
-                                                <th class="py-2.5 px-3">Lote a Descargar</th>
+                                                <th class="py-2.5 px-3">Stock Disponible (FEFO)</th>
                                                 <th class="py-2.5 px-3 text-center w-28">A Despachar</th>
                                             </tr>
                                         </thead>
                                         <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
                                             @foreach ($despachosItems as $detId => $item)
+                                                @php
+                                                    $lotesDisp = $lotesDisponiblesPorItem[$detId] ?? collect();
+                                                    $stockTotalArea = $lotesDisp->sum(fn ($lt) => $lt->stockEnSeccion($item['seccion_id'] ?? 0));
+                                                    $maxDesp = min((int) $item['saldo_pendiente'], (int) $stockTotalArea);
+                                                    $primerLoteItem = $lotesDisp->first();
+                                                @endphp
                                                 <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/30">
                                                     <td class="py-2.5 px-3">
-                                                        <div class="font-bold text-slate-800 dark:text-slate-200">{{ $item['producto_nombre'] }}</div>
+                                                        <div class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 flex-wrap">
+                                                            <span>{{ $item['producto_nombre'] }}</span>
+                                                            @if (! empty($item['receta_id']))
+                                                                <span class="px-1.5 py-0.5 rounded bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 font-mono text-[10px]">
+                                                                    Rec. #{{ $item['receta_id'] }}
+                                                                </span>
+                                                            @endif
+                                                        </div>
                                                         <div class="text-[11px] text-slate-400 mt-0.5">{{ $item['indicaciones'] }}</div>
                                                     </td>
                                                     <td class="py-2.5 px-3 text-center font-mono font-medium">{{ $item['cantidad_prescrita'] }}</td>
@@ -6418,7 +6445,7 @@
                                                             wire:change="cambiarSeccionItemDespacho({{ $detId }}, $event.target.value)"
                                                             class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-1.5 focus:ring-2 focus:ring-teal-500 font-medium"
                                                         >
-                                                            @foreach ($seccionesSucursal as $sec)
+                                                            @foreach ($seccionesNoFarmacia as $sec)
                                                                 <option value="{{ $sec->id }}" {{ ($item['seccion_id'] ?? null) == $sec->id ? 'selected' : '' }}>
                                                                     {{ $sec->nombre }}
                                                                 </option>
@@ -6426,34 +6453,29 @@
                                                         </select>
                                                     </td>
                                                     <td class="py-2.5 px-3">
-                                                        @php
-                                                            $lotesDisp = $lotesDisponiblesPorItem[$detId] ?? collect();
-                                                        @endphp
-                                                        @if ($lotesDisp->isEmpty())
+                                                        @if ($stockTotalArea <= 0)
                                                             <span class="inline-flex items-center gap-1 text-[11px] font-bold text-rose-500 bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 rounded border border-rose-200 dark:border-rose-900/50">
                                                                 <i class="fas fa-times-circle"></i> Sin stock en área
                                                             </span>
                                                         @else
-                                                            <select 
-                                                                wire:model.live="despachosItems.{{ $detId }}.lote_id"
-                                                                class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-1.5 focus:ring-2 focus:ring-teal-500"
-                                                            >
-                                                                @foreach ($lotesDisp as $lt)
-                                                                    <option value="{{ $lt->id }}">
-                                                                        Lote: {{ $lt->codigo_lote }} (Disp: {{ $lt->stockEnSeccion($item['seccion_id'] ?? 0) }} {{ $item['unidad_medida'] }}) - Vto: {{ $lt->fecha_vencimiento?->format('d/m/Y') ?? 'S/F' }}
-                                                                    </option>
-                                                                @endforeach
-                                                            </select>
+                                                            <div class="inline-flex flex-col gap-0.5">
+                                                                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800 font-mono">
+                                                                    <i class="fas fa-boxes text-[10px]"></i> Disp: {{ $stockTotalArea }} {{ $item['unidad_medida'] }}
+                                                                </span>
+                                                                <span class="text-[10px] text-slate-400">
+                                                                    FEFO automático ({{ $lotesDisp->count() }} {{ $lotesDisp->count() === 1 ? 'lote' : 'lotes' }} • Próx. vto: {{ $primerLoteItem?->fecha_vencimiento?->format('d/m/Y') ?? 'S/F' }})
+                                                                </span>
+                                                            </div>
                                                         @endif
                                                     </td>
                                                     <td class="py-2.5 px-3 text-center">
                                                         <input 
                                                             type="number" 
                                                             min="0" 
-                                                            max="{{ $item['saldo_pendiente'] }}"
+                                                            max="{{ $maxDesp }}"
                                                             wire:model.live="despachosItems.{{ $detId }}.cantidad_despachar"
                                                             class="w-20 text-xs font-mono font-bold text-center rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-1.5 focus:ring-2 focus:ring-teal-500"
-                                                            {{ empty($lotesDisp) || $lotesDisp->isEmpty() || $item['saldo_pendiente'] <= 0 ? 'disabled' : '' }}
+                                                            {{ $stockTotalArea <= 0 || $item['saldo_pendiente'] <= 0 ? 'disabled' : '' }}
                                                         >
                                                     </td>
                                                 </tr>
@@ -6479,7 +6501,7 @@
                             </div>
 
                             <!-- Selector reactivo de insumo extra -->
-                            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-850/60 border border-slate-200 dark:border-slate-800 space-y-3">
+                            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-3">
                                 <!-- Selector de Área para Extras -->
                                 <div>
                                     <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1 flex items-center justify-between">
@@ -6493,9 +6515,9 @@
                                         wire:model.live="despacho_extra_seccion_id" 
                                         class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 focus:ring-2 focus:ring-amber-500 font-medium"
                                     >
-                                        @foreach ($seccionesSucursal as $sec)
+                                        @foreach ($seccionesNoFarmacia as $sec)
                                             <option value="{{ $sec->id }}">
-                                                {{ $sec->nombre }} {{ $sec->es_almacen_principal ? '(Almacén Principal)' : '' }}
+                                                {{ $sec->nombre }}
                                             </option>
                                         @endforeach
                                     </select>
@@ -6526,24 +6548,30 @@
                                         </button>
                                     </div>
 
+                                    @php
+                                        $stockTotalExtraProforma = $lotesParaDespachoExtra->sum(fn ($lt) => $lt->stockEnSeccion($despacho_extra_seccion_id));
+                                        $primerLoteExtraProforma = $lotesParaDespachoExtra->first();
+                                    @endphp
                                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                                        <!-- Selector de Lote del Extra -->
+                                        <!-- Stock Disponible FEFO del Extra -->
                                         <div class="sm:col-span-2">
                                             <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-                                                Lote con Stock en Área <span class="text-rose-500">*</span>
+                                                Stock Disponible en Área (FEFO Automático)
                                             </label>
-                                            <select 
-                                                wire:model.live="despacho_extra_lote_id" 
-                                                class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 focus:ring-2 focus:ring-amber-500"
-                                            >
-                                                @forelse ($lotesParaDespachoExtra as $ltExtra)
-                                                    <option value="{{ $ltExtra->id }}">
-                                                        Lote: {{ $ltExtra->codigo_lote }} (Disp: {{ $ltExtra->stockEnSeccion($despacho_extra_seccion_id) }}) - Vto: {{ $ltExtra->fecha_vencimiento?->format('d/m/Y') ?? 'S/F' }} - Bs. {{ number_format($productoDespachoExtraSeleccionado->ultimo_precio_venta ?? 0, 2) }}
-                                                    </option>
-                                                @empty
-                                                    <option value="">Sin lotes con stock en esta área</option>
-                                                @endforelse
-                                            </select>
+                                            <div class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs flex items-center justify-between">
+                                                @if ($stockTotalExtraProforma > 0)
+                                                    <span class="font-bold font-mono text-emerald-700 dark:text-emerald-300">
+                                                        <i class="fas fa-boxes me-1"></i> {{ $stockTotalExtraProforma }} {{ $productoDespachoExtraSeleccionado->unidad_medida ?? 'un.' }}
+                                                    </span>
+                                                    <span class="text-[10px] text-slate-500 dark:text-slate-400">
+                                                        {{ $lotesParaDespachoExtra->count() }} {{ $lotesParaDespachoExtra->count() === 1 ? 'lote' : 'lotes' }} • Próx. vto: {{ $primerLoteExtraProforma?->fecha_vencimiento?->format('d/m/Y') ?? 'S/F' }} • Bs. {{ number_format($productoDespachoExtraSeleccionado->ultimo_precio_venta ?? 0, 2) }}
+                                                    </span>
+                                                @else
+                                                    <span class="text-rose-500 font-bold">
+                                                        <i class="fas fa-times-circle me-1"></i> Sin existencias en esta área
+                                                    </span>
+                                                @endif
+                                            </div>
                                         </div>
 
                                         <!-- Cantidad Extra -->
@@ -6554,6 +6582,7 @@
                                             <input 
                                                 type="number" 
                                                 min="1" 
+                                                max="{{ $stockTotalExtraProforma > 0 ? $stockTotalExtraProforma : '' }}"
                                                 wire:model.live="despacho_extra_cantidad" 
                                                 class="w-full text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 p-2 text-center font-bold focus:ring-2 focus:ring-amber-500"
                                             >
@@ -6594,16 +6623,16 @@
                                                 type="text" 
                                                 wire:model.live.debounce.250ms="buscarDespachoExtraProducto" 
                                                 placeholder="Escriba para buscar medicamento o insumo con existencias..." 
-                                                class="w-full pl-9 pr-8 py-2 text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-teal-500 shadow-2xs"
+                                                class="w-full pl-9 pr-8 py-2 text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-teal-500 shadow-2xs"
                                             >
                                             @if ($buscarDespachoExtraProducto)
-                                                <button type="button" wire:click="$set('buscarDespachoExtraProducto', '')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs p-1">
+                                                <button type="button" wire:click="$set('buscarDespachoExtraProducto', '')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs p-1 cursor-pointer">
                                                     <i class="fas fa-times"></i>
                                                 </button>
                                             @endif
                                         </div>
 
-                                        <div class="max-h-40 overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-md divide-y divide-slate-100 dark:divide-slate-700/60">
+                                        <div class="max-h-40 overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-md divide-y divide-slate-100 dark:divide-slate-800">
                                             @forelse ($productosParaDespachoExtras as $pExt)
                                                 @php
                                                     $stkExtraSec = $pExt->lotes->sum(fn ($l) => $l->stockEnSeccion($despacho_extra_seccion_id));
@@ -6643,7 +6672,7 @@
                                     <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                                         Insumos extras a incluir en este despacho ({{ count($despachosExtrasItems) }}):
                                     </span>
-                                    <div class="max-h-36 overflow-y-auto space-y-1 rounded-xl border border-slate-200 dark:border-slate-800 p-2 bg-slate-50/50 dark:bg-slate-850/50">
+                                    <div class="max-h-36 overflow-y-auto space-y-1 rounded-xl border border-slate-200 dark:border-slate-800 p-2 bg-slate-50/50 dark:bg-slate-800/50">
                                         @foreach ($despachosExtrasItems as $idx => $ex)
                                             <div class="flex items-center justify-between p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
                                                 <div>

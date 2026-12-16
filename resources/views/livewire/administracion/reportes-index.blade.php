@@ -76,6 +76,17 @@
             </button>
         @endpermiso
 
+        @permiso('reportes.recetas.ver')
+            <button 
+                type="button" 
+                wire:click="cambiarTipoReporte('recetas')" 
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 {{ $reporteActivo === 'recetas' ? 'bg-teal-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700' }}"
+            >
+                <i class="fas fa-prescription-bottle-alt {{ $reporteActivo === 'recetas' ? 'text-white' : 'text-teal-500' }}"></i>
+                <span>Recetas Médicas</span>
+            </button>
+        @endpermiso
+
         {{-- <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-50 dark:bg-slate-900/50 text-slate-400 dark:text-slate-500 border border-slate-200 dark:border-slate-800 cursor-not-allowed" title="Próximamente">
             <i class="fas fa-user-md text-[11px]"></i>
             <span>Honorarios y Producción Médica</span>
@@ -381,7 +392,7 @@
                                 </thead>
                                 <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
                                     <!-- Fila de Saldo Inicial al Corte -->
-                                    <tr class="bg-slate-50/90 dark:bg-slate-850/60 font-semibold text-slate-700 dark:text-slate-300">
+                                    <tr class="bg-slate-50/90 dark:bg-slate-800/60 font-semibold text-slate-700 dark:text-slate-300">
                                         <td class="py-2 px-3 font-mono text-[11px] text-slate-500">{{ Carbon\Carbon::parse($datosReporte['fecha_inicio'])->format('d/m/Y') }} 00:00</td>
                                         <td class="py-2 px-3" colspan="4">
                                             <div class="flex items-center gap-2">
@@ -1414,7 +1425,7 @@
                                     Nro.Reporte Caja
                                 </th>
                                 @foreach ($flujo_datosReporte['columnas_cajas'] as $col)
-                                    <th class="py-1.5 px-2 text-center font-extrabold bg-amber-100 text-amber-950 border-r border-slate-200 dark:border-slate-800">
+                                    <th class="py-1.5 px-2 text-center font-extrabold bg-amber-100 text-amber-950 dark:bg-amber-950/60 dark:text-amber-200 border-r border-slate-200 dark:border-slate-800">
                                         {{ $col['nro_reporte'] }}
                                     </th>
                                 @endforeach
@@ -1826,6 +1837,359 @@
                         <span class="text-slate-600 dark:text-slate-300">
                             Saldo Anual Consolidado: <strong class="text-base {{ $anual_datosReporte['gran_saldo_neto'] >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' }}">Bs. {{ number_format($anual_datosReporte['gran_saldo_neto'], 2) }}</strong>
                         </span>
+                    </div>
+                </div>
+            </div>
+        @endif
+    @endif
+
+    <!-- ========================================================================= -->
+    <!-- 6. REPORTE Y BUSCADOR GENERAL DE RECETAS MÉDICAS                          -->
+    <!-- ========================================================================= -->
+    @if ($reporteActivo === 'recetas' && $this->puedeVerReporte('recetas') && $recetasListado)
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden transition-colors duration-200">
+            <!-- Cabecera del módulo -->
+            <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                        <i class="fas fa-prescription-bottle-alt text-teal-600 dark:text-teal-400"></i>
+                        <span>Listado y Buscador General de Recetas Médicas</span>
+                    </h2>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                        Consulte todas las recetas emitidas en el sistema buscando por nombre/CI del paciente, número de proforma o número de receta, visualice el detalle valorizado e imprima en PDF.
+                    </p>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 self-start md:self-center">
+                    <i class="fas fa-file-prescription text-[11px]"></i>
+                    <span>{{ $recetasListado->total() }} {{ $recetasListado->total() === 1 ? 'receta' : 'recetas' }}</span>
+                </span>
+            </div>
+
+            <!-- Barra Superior de Controles (Estándar Clásico Enmarcado) -->
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <!-- Izquierda: Selector Mostrar X registros -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+                        <span>Mostrar</span>
+                        <select 
+                            wire:model.live="rec_perPage" 
+                            class="text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 py-1.5 ps-2.5 pe-7 focus:ring-2 focus:ring-teal-500 font-semibold"
+                        >
+                            <option value="10">10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                        <span>registros</span>
+                    </div>
+
+                    <!-- Filtros intermedios: Sucursal y Estado -->
+                    <select 
+                        wire:model.live="rec_sucursal_id" 
+                        class="text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 py-1.5 ps-2.5 pe-7 focus:ring-2 focus:ring-teal-500"
+                    >
+                        <option value="">Todas las Sucursales</option>
+                        @foreach ($sucursales as $suc)
+                            <option value="{{ $suc->id }}">{{ $suc->nombre }}</option>
+                        @endforeach
+                    </select>
+
+                    <select 
+                        wire:model.live="rec_estado" 
+                        class="text-xs rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 py-1.5 ps-2.5 pe-7 focus:ring-2 focus:ring-teal-500"
+                    >
+                        <option value="">Todos los Estados</option>
+                        <option value="activas">Activas / Pendientes</option>
+                        <option value="completadas">Completadas / Despachadas</option>
+                    </select>
+                </div>
+
+                <!-- Derecha: Buscador en tiempo real con botón limpiar -->
+                <div class="relative w-full lg:w-96">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 pointer-events-none">
+                        <i class="fas fa-search text-xs"></i>
+                    </span>
+                    <input 
+                        type="text" 
+                        wire:model.live.debounce.300ms="rec_search" 
+                        placeholder="Buscar por paciente, CI, N° proforma o N° receta..." 
+                        class="w-full pl-9 pr-8 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                    >
+                    @if ($rec_search !== '')
+                        <button 
+                            type="button" 
+                            wire:click="$set('rec_search', '')" 
+                            class="absolute inset-y-0 right-0 flex items-center pr-2.5 text-slate-400 hover:text-rose-500 cursor-pointer"
+                            title="Limpiar búsqueda"
+                        >
+                            <i class="fas fa-times-circle text-xs"></i>
+                        </button>
+                    @endif
+                </div>
+            </div>
+
+            <!-- Tabla Clásica Enmarcada de Recetas -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border-collapse">
+                    <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 font-bold uppercase tracking-wider text-[11px] border-b border-slate-200 dark:border-slate-800">
+                        <tr>
+                            <th class="py-3 px-4 border-r border-slate-200 dark:border-slate-800 w-28">N° Receta</th>
+                            <th class="py-3 px-4 border-r border-slate-200 dark:border-slate-800 w-36">Fecha y Hora</th>
+                            <th class="py-3 px-4 border-r border-slate-200 dark:border-slate-800 w-32">Proforma</th>
+                            <th class="py-3 px-4 border-r border-slate-200 dark:border-slate-800">Paciente</th>
+                            <th class="py-3 px-4 border-r border-slate-200 dark:border-slate-800">Médico Prescriptor</th>
+                            <th class="py-3 px-4 border-r border-slate-200 dark:border-slate-800 text-center w-32">Ítems / Despacho</th>
+                            <th class="py-3 px-4 border-r border-slate-200 dark:border-slate-800 text-right w-32">Total Est. (Bs.)</th>
+                            <th class="py-3 px-4 border-r border-slate-200 dark:border-slate-800 text-center w-32">Estado</th>
+                            <th class="py-3 px-4 text-center w-44">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+                        @forelse ($recetasListado as $rec)
+                            @php
+                                $totalItems = $rec->detalles->count();
+                                $despachadosItems = $rec->detalles->where('despachado', true)->count();
+                                $totalEstimado = $rec->detalles->sum(fn ($d) => $d->cantidad * (float) ($d->producto?->ultimo_precio_venta ?? 0));
+                                $pacienteRec = $rec->proforma?->paciente;
+                            @endphp
+                            <tr wire:key="reporte-receta-{{ $rec->id }}" class="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
+                                <td class="py-3 px-4 border-r border-slate-100 dark:border-slate-800 font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                                    #{{ str_pad($rec->id, 5, '0', STR_PAD_LEFT) }}
+                                </td>
+                                <td class="py-3 px-4 border-r border-slate-100 dark:border-slate-800 whitespace-nowrap">
+                                    <div class="font-semibold text-slate-800 dark:text-slate-100">{{ $rec->created_at?->format('d/m/Y') ?? '-' }}</div>
+                                    <div class="text-[10px] text-slate-400">{{ $rec->created_at?->format('H:i') ?? '-' }}</div>
+                                </td>
+                                <td class="py-3 px-4 border-r border-slate-100 dark:border-slate-800 whitespace-nowrap">
+                                    @if ($rec->proforma_id)
+                                        <a href="{{ route('proformas.show', $rec->proforma_id) }}" class="font-mono font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+                                            #{{ str_pad($rec->proforma_id, 5, '0', STR_PAD_LEFT) }}
+                                        </a>
+                                        <div class="text-[10px] text-slate-400 truncate max-w-[115px]">
+                                            {{ $rec->proforma?->sucursal?->nombre ?? '' }}
+                                        </div>
+                                    @else
+                                        <span class="text-slate-400">-</span>
+                                    @endif
+                                </td>
+                                <td class="py-3 px-4 border-r border-slate-100 dark:border-slate-800">
+                                    <div class="font-bold text-slate-800 dark:text-white">
+                                        {{ $pacienteRec?->nombre_completo ?? 'Paciente no registrado' }}
+                                    </div>
+                                    <div class="text-[10px] text-slate-400 font-mono mt-0.5">
+                                        CI: {{ $pacienteRec?->cedula ?? 'S/N' }}
+                                        @if ($pacienteRec?->numero_historia_clinica)
+                                            • HC: {{ $pacienteRec->numero_historia_clinica }}
+                                        @endif
+                                    </div>
+                                </td>
+                                <td class="py-3 px-4 border-r border-slate-100 dark:border-slate-800">
+                                    <div class="font-medium text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                                        <i class="fas fa-user-md text-teal-600 text-[11px]"></i>
+                                        <span>Dr(a). {{ $rec->doctor?->nombre_completo ?? $rec->doctor?->name ?? 'Médico Tratante' }}</span>
+                                    </div>
+                                </td>
+                                <td class="py-3 px-4 border-r border-slate-100 dark:border-slate-800 text-center font-mono whitespace-nowrap">
+                                    <span class="font-bold {{ $despachadosItems < $totalItems ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400' }}">
+                                        {{ $despachadosItems }} / {{ $totalItems }}
+                                    </span>
+                                    <div class="text-[10px] text-slate-400 font-sans">fármacos</div>
+                                </td>
+                                <td class="py-3 px-4 border-r border-slate-100 dark:border-slate-800 text-right font-mono font-bold text-slate-800 dark:text-emerald-400 whitespace-nowrap">
+                                    Bs. {{ number_format($totalEstimado, 2) }}
+                                </td>
+                                <td class="py-3 px-4 border-r border-slate-100 dark:border-slate-800 text-center whitespace-nowrap">
+                                    @if ($rec->activo)
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                                            <i class="fas fa-clock text-[9px]"></i> Activa / Pendiente
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                                            <i class="fas fa-check-circle text-[9px] text-emerald-500"></i> Completada
+                                        </span>
+                                    @endif
+                                </td>
+                                <td class="py-3 px-4 text-center whitespace-nowrap">
+                                    <div class="inline-flex items-center justify-center gap-1.5">
+                                        <button 
+                                            type="button" 
+                                            wire:click="abrirModalVerReceta({{ $rec->id }})" 
+                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-semibold transition-colors cursor-pointer"
+                                            title="Ver detalle completo de la receta"
+                                        >
+                                            <i class="fas fa-eye text-indigo-500 text-[11px]"></i>
+                                            <span>Ver</span>
+                                        </button>
+                                        @if ($rec->proforma_id)
+                                            <a 
+                                                href="{{ route('proformas.pdf.receta', [$rec->proforma_id, $rec->id]) }}" 
+                                                target="_blank"
+                                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-semibold shadow-2xs transition-colors"
+                                                title="Imprimir Receta #{{ $rec->id }} en PDF"
+                                            >
+                                                <i class="fas fa-file-pdf text-red-300 text-[11px]"></i>
+                                                <span>Imprimir PDF</span>
+                                            </a>
+                                        @endif
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="9" class="py-12 text-center text-slate-400">
+                                    <i class="fas fa-prescription-bottle text-3xl mb-2 text-slate-300 dark:text-slate-600"></i>
+                                    <p class="font-semibold text-slate-600 dark:text-slate-300">No se encontraron registros que coincidan con la búsqueda</p>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">Pruebe buscando por nombre o CI del paciente, número de proforma o número de receta.</p>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Paginación Única de Livewire -->
+            @if ($recetasListado->hasPages())
+                <div class="p-4 border-t border-slate-200 dark:border-slate-800">
+                    {{ $recetasListado->links() }}
+                </div>
+            @endif
+        </div>
+
+        <!-- Modal: Ver Detalle de Receta Médica -->
+        @if ($modalVerRecetaOpen && $recetaSeleccionada)
+            @php
+                $totalModalReceta = 0.0;
+            @endphp
+            <div class="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true">
+                <div class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs transition-opacity" wire:click="cerrarModalVerReceta"></div>
+                <div class="flex min-h-full items-center justify-center p-4">
+                    <div class="relative w-full max-w-3xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+                        <!-- Header Modal -->
+                        <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm">
+                                    <i class="fas fa-prescription-bottle-alt"></i>
+                                </span>
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">
+                                        Receta Médica #{{ str_pad($recetaSeleccionada->id, 5, '0', STR_PAD_LEFT) }}
+                                    </h3>
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                                        Proforma #{{ str_pad($recetaSeleccionada->proforma_id, 5, '0', STR_PAD_LEFT) }} • Emitida el {{ $recetaSeleccionada->created_at?->format('d/m/Y H:i') }}
+                                    </p>
+                                </div>
+                            </div>
+                            <button 
+                                type="button" 
+                                wire:click="cerrarModalVerReceta" 
+                                class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1.5 rounded-lg cursor-pointer"
+                            >
+                                <i class="fas fa-times text-base"></i>
+                            </button>
+                        </div>
+
+                        <!-- Body Modal -->
+                        <div class="p-6 space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs">
+                                <div>
+                                    <span class="text-[10px] uppercase font-bold text-slate-400 block">Paciente</span>
+                                    <span class="font-bold text-slate-800 dark:text-white">{{ $recetaSeleccionada->proforma?->paciente?->nombre_completo ?? 'N/E' }}</span>
+                                    <div class="text-[10px] text-slate-500 font-mono">CI: {{ $recetaSeleccionada->proforma?->paciente?->cedula ?? 'S/N' }}</div>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] uppercase font-bold text-slate-400 block">Médico Prescriptor</span>
+                                    <span class="font-semibold text-slate-800 dark:text-slate-200">Dr(a). {{ $recetaSeleccionada->doctor?->nombre_completo ?? $recetaSeleccionada->doctor?->name ?? 'Médico Tratante' }}</span>
+                                    @if ($recetaSeleccionada->doctor?->especialidad)
+                                        <div class="text-[10px] text-slate-500">{{ $recetaSeleccionada->doctor->especialidad->nombre }}</div>
+                                    @endif
+                                </div>
+                                <div>
+                                    <span class="text-[10px] uppercase font-bold text-slate-400 block">Estado</span>
+                                    @if ($recetaSeleccionada->activo)
+                                        <span class="inline-flex items-center gap-1 mt-0.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                            <i class="fas fa-clock text-[9px]"></i> Activa / Pendiente
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1 mt-0.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200">
+                                            <i class="fas fa-check-circle text-[9px] text-emerald-500"></i> Completada
+                                        </span>
+                                    @endif
+                                </div>
+                            </div>
+
+                            @if ($recetaSeleccionada->observaciones)
+                                <div class="p-3 rounded-lg bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800 text-xs text-slate-700 dark:text-slate-300">
+                                    <strong class="text-teal-800 dark:text-teal-300">Observaciones:</strong> {{ $recetaSeleccionada->observaciones }}
+                                </div>
+                            @endif
+
+                            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold uppercase text-[10px] border-b border-slate-200 dark:border-slate-700">
+                                        <tr>
+                                            <th class="py-2.5 px-3">Medicamento</th>
+                                            <th class="py-2.5 px-3 text-center">Cant.</th>
+                                            <th class="py-2.5 px-3">Posología / Indicaciones</th>
+                                            <th class="py-2.5 px-3 text-right">P. Unit.</th>
+                                            <th class="py-2.5 px-3 text-right">Total</th>
+                                            <th class="py-2.5 px-3 text-center">Despacho</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                                        @foreach ($recetaSeleccionada->detalles as $det)
+                                            @php
+                                                $pu = (float) ($det->producto?->ultimo_precio_venta ?? 0);
+                                                $sub = round($det->cantidad * $pu, 2);
+                                                $totalModalReceta += $sub;
+                                            @endphp
+                                            <tr>
+                                                <td class="py-2.5 px-3">
+                                                    <div class="font-bold text-slate-800 dark:text-white">{{ $det->producto?->nombre ?? 'Medicamento' }}</div>
+                                                    <div class="text-[10px] text-slate-400">{{ $det->producto?->unidad_medida ?? 'Unidad' }}</div>
+                                                </td>
+                                                <td class="py-2.5 px-3 text-center font-mono font-bold">{{ $det->cantidad }}</td>
+                                                <td class="py-2.5 px-3 text-slate-600 dark:text-slate-300">{{ $det->indicaciones }}</td>
+                                                <td class="py-2.5 px-3 text-right font-mono">Bs. {{ number_format($pu, 2) }}</td>
+                                                <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900 dark:text-emerald-400">Bs. {{ number_format($sub, 2) }}</td>
+                                                <td class="py-2.5 px-3 text-center">
+                                                    @if ($det->despachado)
+                                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">Despachado</span>
+                                                    @else
+                                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">Pendiente</span>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                    <tfoot class="bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-700">
+                                        <tr>
+                                            <td colspan="4" class="py-2.5 px-3 text-right font-bold uppercase text-[11px] text-slate-600 dark:text-slate-300">Total Receta (Bs.):</td>
+                                            <td class="py-2.5 px-3 text-right font-mono font-black text-sm text-teal-700 dark:text-teal-400">Bs. {{ number_format($totalModalReceta, 2) }}</td>
+                                            <td></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Footer Modal -->
+                        <div class="px-6 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2">
+                            <button 
+                                type="button" 
+                                wire:click="cerrarModalVerReceta" 
+                                class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                            >
+                                Cerrar
+                            </button>
+                            <a 
+                                href="{{ route('proformas.pdf.receta', [$recetaSeleccionada->proforma_id, $recetaSeleccionada->id]) }}" 
+                                target="_blank"
+                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs transition-colors"
+                            >
+                                <i class="fas fa-file-pdf text-red-300"></i>
+                                <span>Imprimir Receta PDF</span>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>

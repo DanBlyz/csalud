@@ -4,6 +4,7 @@ namespace App\Livewire\Administracion;
 
 use App\Models\Institucion;
 use App\Models\Producto;
+use App\Models\Receta;
 use App\Models\Sucursal;
 use App\Services\ReporteFlujoCajaService;
 use App\Services\ReporteMovimientosService;
@@ -11,16 +12,20 @@ use App\Services\ReportePacientesService;
 use App\Services\ReportePlanillaConvenioService;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithPagination;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 #[Layout('layouts.app')]
 class ReportesIndex extends Component
 {
-    // Pestaña o tipo de reporte activo: 'kardex', 'pacientes', 'convenios', 'flujo_caja', 'resumen_anual'
+    use WithPagination;
+
+    // Pestaña o tipo de reporte activo: 'kardex', 'pacientes', 'convenios', 'flujo_caja', 'resumen_anual', 'recetas'
     #[Url(except: 'kardex')]
     public string $reporteActivo = 'kardex';
 
@@ -35,6 +40,7 @@ class ReportesIndex extends Component
         'convenios' => 'reportes.convenios.ver',
         'flujo_caja' => 'reportes.flujo_caja.ver',
         'resumen_anual' => 'reportes.resumen_anual.ver',
+        'recetas' => 'reportes.recetas.ver',
     ];
 
     // =========================================================================
@@ -131,6 +137,21 @@ class ReportesIndex extends Component
      */
     public ?array $anual_datosReporte = null;
 
+    // =========================================================================
+    // FILTROS: REPORTE Y BUSCADOR DE RECETAS MÉDICAS
+    // =========================================================================
+    public string $rec_search = '';
+
+    public int $rec_perPage = 10;
+
+    public ?int $rec_sucursal_id = null;
+
+    public string $rec_estado = ''; // '' = Todas, 'activas' = Activas/Pendientes, 'completadas' = Completadas/Archivadas
+
+    public bool $modalVerRecetaOpen = false;
+
+    public ?int $rec_ver_id = null;
+
     public function mount(): void
     {
         $user = Auth::user();
@@ -183,6 +204,9 @@ class ReportesIndex extends Component
         // Inicializar Resumen Anual
         $this->anual_anio = (int) $now->year;
         $this->anual_sucursal_id = Auth::user()->sucursal_id;
+
+        // Inicializar Buscador de Recetas
+        $this->rec_sucursal_id = Auth::user()->sucursal_id;
     }
 
     public function puedeVerReporte(string $tipo): bool
@@ -216,6 +240,43 @@ class ReportesIndex extends Component
         }
 
         $this->reporteActivo = $tipo;
+        $this->resetPage();
+    }
+
+    public function updatingRecSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingRecPerPage(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingRecSucursalId(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingRecEstado(): void
+    {
+        $this->resetPage();
+    }
+
+    public function abrirModalVerReceta(int $recetaId): void
+    {
+        if (! $this->autorizarReporte('recetas')) {
+            return;
+        }
+
+        $this->rec_ver_id = $recetaId;
+        $this->modalVerRecetaOpen = true;
+    }
+
+    public function cerrarModalVerReceta(): void
+    {
+        $this->modalVerRecetaOpen = false;
+        $this->rec_ver_id = null;
     }
 
     // =========================================================================
@@ -723,10 +784,77 @@ class ReportesIndex extends Component
 
         $productos = $productosQuery->get(['id', 'nombre', 'marca_id', 'unidad_medida']);
 
+        // Listado paginado de recetas para la pestaña 'recetas'
+        $recetasListado = null;
+        $recetaSeleccionada = null;
+
+        if ($this->reporteActivo === 'recetas' && $this->puedeVerReporte('recetas')) {
+            $recetasQuery = Receta::query()
+                ->with([
+                    'proforma.paciente',
+                    'proforma.sucursal',
+                    'doctor.especialidad',
+                    'detalles.producto.marca',
+                ]);
+
+            if ($this->rec_sucursal_id) {
+                $recetasQuery->whereHas('proforma', function (Builder $p) {
+                    $p->where('sucursal_id', $this->rec_sucursal_id);
+                });
+            }
+
+            if ($this->rec_estado === 'activas') {
+                $recetasQuery->where('activo', true);
+            } elseif ($this->rec_estado === 'completadas') {
+                $recetasQuery->where('activo', false);
+            }
+
+            if (trim($this->rec_search) !== '') {
+                $rawTerm = trim($this->rec_search);
+                $likeTerm = '%'.$rawTerm.'%';
+                $numericTerm = ltrim($rawTerm, '#0');
+                $palabras = preg_split('/\s+/', $rawTerm) ?: [];
+
+                $recetasQuery->where(function (Builder $q) use ($likeTerm, $numericTerm, $palabras) {
+                    $q->where('id', 'like', $likeTerm)
+                        ->orWhere('proforma_id', 'like', $likeTerm)
+                        ->orWhereHas('proforma.paciente', function (Builder $pac) use ($palabras) {
+                            foreach ($palabras as $palabra) {
+                                $wordLike = '%'.$palabra.'%';
+                                $pac->where(function (Builder $sub) use ($wordLike) {
+                                    $sub->where('nombres', 'like', $wordLike)
+                                        ->orWhere('apellido_paterno', 'like', $wordLike)
+                                        ->orWhere('apellido_materno', 'like', $wordLike)
+                                        ->orWhere('cedula', 'like', $wordLike);
+                                });
+                            }
+                        });
+
+                    if ($numericTerm !== '' && ctype_digit($numericTerm)) {
+                        $q->orWhere('id', (int) $numericTerm)
+                            ->orWhere('proforma_id', (int) $numericTerm);
+                    }
+                });
+            }
+
+            $recetasListado = $recetasQuery->latest('id')->paginate($this->rec_perPage);
+
+            if ($this->modalVerRecetaOpen && $this->rec_ver_id) {
+                $recetaSeleccionada = Receta::with([
+                    'proforma.paciente',
+                    'proforma.sucursal',
+                    'doctor.especialidad',
+                    'detalles.producto.marca',
+                ])->find($this->rec_ver_id);
+            }
+        }
+
         return view('livewire.administracion.reportes-index', [
             'sucursales' => $sucursales,
             'instituciones' => $instituciones,
             'productos' => $productos,
+            'recetasListado' => $recetasListado,
+            'recetaSeleccionada' => $recetaSeleccionada,
         ]);
     }
 }
