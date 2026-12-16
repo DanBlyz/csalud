@@ -12,6 +12,7 @@ use App\Models\Sucursal;
 use App\Models\User;
 use App\Services\ReporteMovimientosService;
 use Carbon\Carbon;
+use Database\Seeders\PermisoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
@@ -489,4 +490,63 @@ test('reporte consolida valorizaciones de compra y venta tomando en cuenta todas
     expect($reporte['resumen_general']['gran_total_saldo_final'])->toBe(50);
     expect($reporte['resumen_general']['gran_total_valor_compra'])->toBe(500.0);
     expect($reporte['resumen_general']['gran_total_valor_venta'])->toBe(750.0);
+});
+
+test('usuario con permiso solo de un reporte visualiza unicamente su pestana autorizada y bloquea los demas reportes', function () {
+    $this->seed(PermisoSeeder::class);
+
+    // Otorgar únicamente permiso de ver el reporte de Flujo de Caja (102)
+    $this->usuarioSinPermiso->permisos()->sync([102]);
+    $this->actingAs($this->usuarioSinPermiso);
+
+    // Puede acceder a /administracion/reportes y el sidebar muestra Reportes pero no Personal y Usuarios
+    $response = $this->get(route('administracion.reportes'));
+    $response->assertOk()
+        ->assertSee('Flujo Mensual de Caja (Excel)')
+        ->assertDontSee('Kardex y Movimientos de Inventario')
+        ->assertDontSee('Ingresos, Salidas y Habitaciones de Pacientes')
+        ->assertDontSee('Planilla de Pacientes por Convenio (Excel)')
+        ->assertDontSee('Resumen Anual de Ingresos y Gastos (Excel)')
+        ->assertDontSee('<span class="ms-2">Personal y Usuarios</span>', false);
+
+    // Al montar ReportesIndex selecciona automáticamente la pestaña autorizada (flujo_caja)
+    Livewire::test(ReportesIndex::class)
+        ->assertSet('reporteActivo', 'flujo_caja')
+        ->call('cambiarTipoReporte', 'kardex')
+        ->assertSet('reporteActivo', 'flujo_caja')
+        ->assertDispatched('swal')
+        ->call('previsualizarReporte')
+        ->assertSet('reporteGenerado', false);
+
+    // No puede exportar PDF de otro reporte ni Excel sin reportes.exportar
+    $this->get(route('administracion.reportes.movimientos.pdf'))->assertForbidden();
+    $this->get(route('administracion.reportes.flujo_caja.excel', ['mes' => 1, 'anio' => 2026]))->assertForbidden();
+});
+
+test('usuario con permiso especifico de reporte y reportes.exportar puede descargar su pdf pero no otros reportes', function () {
+    $this->seed(PermisoSeeder::class);
+
+    // Otorgar permiso de Kardex (99) + Exportar (21)
+    $this->usuarioSinPermiso->permisos()->sync([99, 21]);
+    $this->actingAs($this->usuarioSinPermiso);
+
+    $this->get(route('administracion.reportes.movimientos.pdf', [
+        'fecha_inicio' => Carbon::now()->startOfMonth()->toDateString(),
+        'fecha_fin' => Carbon::now()->toDateString(),
+        'producto_id' => $this->producto->id,
+    ]))->assertOk();
+
+    // No tiene permiso para reporte de pacientes (100) ni flujo de caja (102)
+    $this->get(route('administracion.reportes.pacientes.pdf'))->assertForbidden();
+    $this->get(route('administracion.reportes.flujo_caja.excel', ['mes' => 1, 'anio' => 2026]))->assertForbidden();
+});
+
+test('usuario con permiso de gestion de usuarios pero sin permisos de reportes recibe 403 en centro de reportes', function () {
+    $this->seed(PermisoSeeder::class);
+
+    // Solo permiso 11 (usuarios.crear), sin permisos de reportes
+    $this->usuarioSinPermiso->permisos()->sync([11]);
+    $this->actingAs($this->usuarioSinPermiso);
+
+    $this->get(route('administracion.reportes'))->assertForbidden();
 });

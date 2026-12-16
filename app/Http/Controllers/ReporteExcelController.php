@@ -17,6 +17,11 @@ class ReporteExcelController extends Controller
      */
     public function planillaConvenios(Request $request, ReportePlanillaConvenioService $service): StreamedResponse
     {
+        $user = $request->user();
+        if (! $user || ! $user->tienePermiso('reportes.convenios.ver') || ! $user->tienePermiso('reportes.exportar')) {
+            abort(403, 'No cuenta con autorización para exportar la planilla de pacientes por convenio.');
+        }
+
         $request->validate([
             'institucion_id' => ['required', 'exists:instituciones,id'],
             'mes' => ['required', 'integer', 'min:1', 'max:12'],
@@ -59,6 +64,11 @@ class ReporteExcelController extends Controller
      */
     public function flujoCaja(Request $request, ReporteFlujoCajaService $service): StreamedResponse
     {
+        $user = $request->user();
+        if (! $user || ! $user->tienePermiso('reportes.flujo_caja.ver') || ! $user->tienePermiso('reportes.exportar')) {
+            abort(403, 'No cuenta con autorización para exportar el reporte mensual de flujo de caja.');
+        }
+
         $request->validate([
             'mes' => ['required', 'integer', 'min:1', 'max:12'],
             'anio' => ['required', 'integer', 'min:2000', 'max:2100'],
@@ -93,6 +103,11 @@ class ReporteExcelController extends Controller
      */
     public function resumenAnual(Request $request, ReporteFlujoCajaService $service): StreamedResponse
     {
+        $user = $request->user();
+        if (! $user || ! $user->tienePermiso('reportes.resumen_anual.ver') || ! $user->tienePermiso('reportes.exportar')) {
+            abort(403, 'No cuenta con autorización para exportar el resumen anual de ingresos y gastos.');
+        }
+
         $request->validate([
             'anio' => ['required', 'integer', 'min:2000', 'max:2100'],
             'sucursal_id' => ['nullable', 'exists:sucursales,id'],

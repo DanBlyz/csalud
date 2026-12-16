@@ -21,50 +21,60 @@
 
     <!-- Pestañas / Catálogo de Reportes Disponibles -->
     <div class="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2 overflow-x-auto">
-        <button 
-            type="button" 
-            wire:click="cambiarTipoReporte('kardex')" 
-            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer {{ $reporteActivo === 'kardex' ? 'bg-blue-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700' }}"
-        >
-            <i class="fas fa-boxes"></i>
-            <span>Kardex y Movimientos de Inventario</span>
-        </button>
+        @permiso('reportes.kardex.ver')
+            <button 
+                type="button" 
+                wire:click="cambiarTipoReporte('kardex')" 
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer {{ $reporteActivo === 'kardex' ? 'bg-blue-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700' }}"
+            >
+                <i class="fas fa-boxes"></i>
+                <span>Kardex y Movimientos de Inventario</span>
+            </button>
+        @endpermiso
 
-        <button 
-            type="button" 
-            wire:click="cambiarTipoReporte('pacientes')" 
-            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer {{ $reporteActivo === 'pacientes' ? 'bg-blue-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700' }}"
-        >
-            <i class="fas fa-procedures"></i>
-            <span>Ingresos, Salidas y Habitaciones de Pacientes</span>
-        </button>
+        @permiso('reportes.pacientes.ver')
+            <button 
+                type="button" 
+                wire:click="cambiarTipoReporte('pacientes')" 
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer {{ $reporteActivo === 'pacientes' ? 'bg-blue-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700' }}"
+            >
+                <i class="fas fa-procedures"></i>
+                <span>Ingresos, Salidas y Habitaciones de Pacientes</span>
+            </button>
+        @endpermiso
 
-        <button 
-            type="button" 
-            wire:click="cambiarTipoReporte('convenios')" 
-            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer {{ $reporteActivo === 'convenios' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700' }}"
-        >
-            <i class="fas fa-file-excel {{ $reporteActivo === 'convenios' ? 'text-white' : 'text-emerald-500' }}"></i>
-            <span>Planilla de Pacientes por Convenio (Excel)</span>
-        </button>
+        @permiso('reportes.convenios.ver')
+            <button 
+                type="button" 
+                wire:click="cambiarTipoReporte('convenios')" 
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer {{ $reporteActivo === 'convenios' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700' }}"
+            >
+                <i class="fas fa-file-excel {{ $reporteActivo === 'convenios' ? 'text-white' : 'text-emerald-500' }}"></i>
+                <span>Planilla de Pacientes por Convenio (Excel)</span>
+            </button>
+        @endpermiso
 
-        <button 
-            type="button" 
-            wire:click="cambiarTipoReporte('flujo_caja')" 
-            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer {{ $reporteActivo === 'flujo_caja' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700' }}"
-        >
-            <i class="fas fa-file-excel {{ $reporteActivo === 'flujo_caja' ? 'text-white' : 'text-emerald-500' }}"></i>
-            <span>Flujo Mensual de Caja (Excel)</span>
-        </button>
+        @permiso('reportes.flujo_caja.ver')
+            <button 
+                type="button" 
+                wire:click="cambiarTipoReporte('flujo_caja')" 
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer {{ $reporteActivo === 'flujo_caja' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700' }}"
+            >
+                <i class="fas fa-file-excel {{ $reporteActivo === 'flujo_caja' ? 'text-white' : 'text-emerald-500' }}"></i>
+                <span>Flujo Mensual de Caja (Excel)</span>
+            </button>
+        @endpermiso
 
-        <button 
-            type="button" 
-            wire:click="cambiarTipoReporte('resumen_anual')" 
-            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer {{ $reporteActivo === 'resumen_anual' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700' }}"
-        >
-            <i class="fas fa-file-excel {{ $reporteActivo === 'resumen_anual' ? 'text-white' : 'text-emerald-500' }}"></i>
-            <span>Resumen Anual de Ingresos y Gastos (Excel)</span>
-        </button>
+        @permiso('reportes.resumen_anual.ver')
+            <button 
+                type="button" 
+                wire:click="cambiarTipoReporte('resumen_anual')" 
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer {{ $reporteActivo === 'resumen_anual' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700' }}"
+            >
+                <i class="fas fa-file-excel {{ $reporteActivo === 'resumen_anual' ? 'text-white' : 'text-emerald-500' }}"></i>
+                <span>Resumen Anual de Ingresos y Gastos (Excel)</span>
+            </button>
+        @endpermiso
 
         {{-- <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-50 dark:bg-slate-900/50 text-slate-400 dark:text-slate-500 border border-slate-200 dark:border-slate-800 cursor-not-allowed" title="Próximamente">
             <i class="fas fa-user-md text-[11px]"></i>
@@ -73,10 +83,22 @@
         </div> --}}
     </div>
 
+    @if ($reporteActivo === '')
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-10 text-center shadow-xs">
+            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 text-xl mb-3">
+                <i class="fas fa-lock"></i>
+            </div>
+            <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">Sin reportes asignados</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
+                No cuenta con permisos habilitados para visualizar ningún reporte específico. Solicite al administrador la asignación de los reportes correspondientes desde Administración &rarr; Personal y Usuarios.
+            </p>
+        </div>
+    @endif
+
     <!-- ========================================================================= -->
     <!-- 1. REPORTE KARDEX DE INVENTARIO                                          -->
     <!-- ========================================================================= -->
-    @if ($reporteActivo === 'kardex')
+    @if ($reporteActivo === 'kardex' && $this->puedeVerReporte('kardex'))
         <!-- Panel de Configuración y Parámetros del Reporte (Kardex) -->
         <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden transition-colors duration-200">
             <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -228,23 +250,25 @@
                         </button>
 
                         <!-- Botón para Abrir/Descargar PDF -->
-                        @php
-                            $pdfUrl = route('administracion.reportes.movimientos.pdf', [
-                                'fecha_inicio' => $fecha_inicio,
-                                'fecha_fin' => $fecha_fin,
-                                'producto_id' => $producto_id,
-                                'sucursal_id' => $sucursal_id,
-                                'solo_con_actividad' => $solo_con_actividad ? 1 : 0,
-                            ]);
-                        @endphp
-                        <a 
-                            href="{{ $pdfUrl }}" 
-                            target="_blank" 
-                            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-md shadow-red-500/20 hover:shadow-lg transition-all transform active:scale-95 cursor-pointer"
-                        >
-                            <i class="fas fa-file-pdf text-sm"></i>
-                            <span>Generar PDF</span>
-                        </a>
+                        @permiso('reportes.exportar')
+                            @php
+                                $pdfUrl = route('administracion.reportes.movimientos.pdf', [
+                                    'fecha_inicio' => $fecha_inicio,
+                                    'fecha_fin' => $fecha_fin,
+                                    'producto_id' => $producto_id,
+                                    'sucursal_id' => $sucursal_id,
+                                    'solo_con_actividad' => $solo_con_actividad ? 1 : 0,
+                                ]);
+                            @endphp
+                            <a 
+                                href="{{ $pdfUrl }}" 
+                                target="_blank" 
+                                class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-md shadow-red-500/20 hover:shadow-lg transition-all transform active:scale-95 cursor-pointer"
+                            >
+                                <i class="fas fa-file-pdf text-sm"></i>
+                                <span>Generar PDF</span>
+                            </a>
+                        @endpermiso
                     </div>
                 </div>
             </div>
@@ -482,7 +506,7 @@
     <!-- ========================================================================= -->
     <!-- 2. REPORTE DE INGRESOS, SALIDAS Y HABITACIONES DE PACIENTES               -->
     <!-- ========================================================================= -->
-    @if ($reporteActivo === 'pacientes')
+    @if ($reporteActivo === 'pacientes' && $this->puedeVerReporte('pacientes'))
         <!-- Panel de Filtros para Reporte de Pacientes -->
         <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden transition-colors duration-200">
             <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -655,24 +679,26 @@
                     </button>
 
                     <!-- Botón Exportar PDF -->
-                    @php
-                        $pdfUrlPacientes = route('administracion.reportes.pacientes.pdf', [
-                            'fecha_inicio' => $pac_fecha_inicio,
-                            'fecha_fin' => $pac_fecha_fin,
-                            'institucion_id' => $pac_institucion_id,
-                            'sucursal_id' => $pac_sucursal_id,
-                            'tipo_filtro' => $pac_tipo_filtro,
-                            'tipo_atencion' => $pac_tipo_atencion,
-                        ]);
-                    @endphp
-                    <a 
-                        href="{{ $pdfUrlPacientes }}" 
-                        target="_blank" 
-                        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-md shadow-red-500/20 hover:shadow-lg transition-all transform active:scale-95 cursor-pointer"
-                    >
-                        <i class="fas fa-file-pdf text-sm"></i>
-                        <span>Descargar PDF</span>
-                    </a>
+                    @permiso('reportes.exportar')
+                        @php
+                            $pdfUrlPacientes = route('administracion.reportes.pacientes.pdf', [
+                                'fecha_inicio' => $pac_fecha_inicio,
+                                'fecha_fin' => $pac_fecha_fin,
+                                'institucion_id' => $pac_institucion_id,
+                                'sucursal_id' => $pac_sucursal_id,
+                                'tipo_filtro' => $pac_tipo_filtro,
+                                'tipo_atencion' => $pac_tipo_atencion,
+                            ]);
+                        @endphp
+                        <a 
+                            href="{{ $pdfUrlPacientes }}" 
+                            target="_blank" 
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-md shadow-red-500/20 hover:shadow-lg transition-all transform active:scale-95 cursor-pointer"
+                        >
+                            <i class="fas fa-file-pdf text-sm"></i>
+                            <span>Descargar PDF</span>
+                        </a>
+                    @endpermiso
                 </div>
             </div>
         </div>
@@ -844,7 +870,7 @@
     <!-- ========================================================================= -->
     <!-- 3. PLANILLA DE PACIENTES POR CONVENIO / INSTITUCIÓN (EXCEL)              -->
     <!-- ========================================================================= -->
-    @if ($reporteActivo === 'convenios')
+    @if ($reporteActivo === 'convenios' && $this->puedeVerReporte('convenios'))
         <!-- Panel de Configuración y Parámetros del Reporte de Convenios -->
         <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden transition-colors duration-200">
             <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -867,16 +893,18 @@
                         <i class="fas fa-undo text-[10px]"></i>
                         <span>Limpiar</span>
                     </button>
-                    @if ($conv_institucion_id)
-                        <a 
-                            href="{{ route('administracion.reportes.convenios.excel', ['institucion_id' => $conv_institucion_id, 'mes' => $conv_mes, 'anio' => $conv_anio, 'sucursal_id' => $conv_sucursal_id, 'solo_atendidos' => $conv_solo_atendidos ? 1 : 0]) }}"
-                            target="_blank"
-                            class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer"
-                        >
-                            <i class="fas fa-file-download text-xs"></i>
-                            <span>Descargar Excel (.xlsx)</span>
-                        </a>
-                    @endif
+                    @permiso('reportes.exportar')
+                        @if ($conv_institucion_id)
+                            <a 
+                                href="{{ route('administracion.reportes.convenios.excel', ['institucion_id' => $conv_institucion_id, 'mes' => $conv_mes, 'anio' => $conv_anio, 'sucursal_id' => $conv_sucursal_id, 'solo_atendidos' => $conv_solo_atendidos ? 1 : 0]) }}"
+                                target="_blank"
+                                class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer"
+                            >
+                                <i class="fas fa-file-download text-xs"></i>
+                                <span>Descargar Excel (.xlsx)</span>
+                            </a>
+                        @endif
+                    @endpermiso
                 </div>
             </div>
 
@@ -1209,7 +1237,7 @@
     <!-- ========================================================================= -->
     <!-- 4. REPORTE MENSUAL DE FLUJO DE CAJA, INGRESOS Y EGRESOS (EXCEL)           -->
     <!-- ========================================================================= -->
-    @if ($reporteActivo === 'flujo_caja')
+    @if ($reporteActivo === 'flujo_caja' && $this->puedeVerReporte('flujo_caja'))
         <!-- Panel de Configuración y Parámetros del Reporte de Flujo de Caja -->
         <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden transition-colors duration-200">
             <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -1232,14 +1260,16 @@
                         <i class="fas fa-undo text-[10px]"></i>
                         <span>Limpiar</span>
                     </button>
-                    <a 
-                        href="{{ route('administracion.reportes.flujo_caja.excel', ['mes' => $flujo_mes, 'anio' => $flujo_anio, 'sucursal_id' => $flujo_sucursal_id]) }}"
-                        target="_blank"
-                        class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer"
-                    >
-                        <i class="fas fa-file-download text-xs"></i>
-                        <span>Descargar Excel (.xlsx)</span>
-                    </a>
+                    @permiso('reportes.exportar')
+                        <a 
+                            href="{{ route('administracion.reportes.flujo_caja.excel', ['mes' => $flujo_mes, 'anio' => $flujo_anio, 'sucursal_id' => $flujo_sucursal_id]) }}"
+                            target="_blank"
+                            class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer"
+                        >
+                            <i class="fas fa-file-download text-xs"></i>
+                            <span>Descargar Excel (.xlsx)</span>
+                        </a>
+                    @endpermiso
                 </div>
             </div>
 
@@ -1526,7 +1556,7 @@
     <!-- ========================================================================= -->
     <!-- 5. RESUMEN ANUAL DE INGRESOS Y GASTOS (EXCEL)                            -->
     <!-- ========================================================================= -->
-    @if ($reporteActivo === 'resumen_anual')
+    @if ($reporteActivo === 'resumen_anual' && $this->puedeVerReporte('resumen_anual'))
         <!-- Panel de Configuración y Parámetros del Resumen Anual -->
         <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden transition-colors duration-200">
             <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -1549,14 +1579,16 @@
                         <i class="fas fa-undo text-[10px]"></i>
                         <span>Limpiar</span>
                     </button>
-                    <a 
-                        href="{{ route('administracion.reportes.resumen_anual.excel', ['anio' => $anual_anio, 'sucursal_id' => $anual_sucursal_id]) }}"
-                        target="_blank"
-                        class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer"
-                    >
-                        <i class="fas fa-file-download text-xs"></i>
-                        <span>Descargar Excel (.xlsx)</span>
-                    </a>
+                    @permiso('reportes.exportar')
+                        <a 
+                            href="{{ route('administracion.reportes.resumen_anual.excel', ['anio' => $anual_anio, 'sucursal_id' => $anual_sucursal_id]) }}"
+                            target="_blank"
+                            class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer"
+                        >
+                            <i class="fas fa-file-download text-xs"></i>
+                            <span>Descargar Excel (.xlsx)</span>
+                        </a>
+                    @endpermiso
                 </div>
             </div>
 

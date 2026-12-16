@@ -144,7 +144,7 @@ class User extends Authenticatable
     public function tieneAccesoModuloPorId(int $moduloId): bool
     {
         $rangoModulos = [
-            1 => [11, 12, 13, 14, 20, 21], // usuarios y reportes
+            1 => [11, 12, 13, 14, 20, 21, 99, 100, 101, 102, 103], // usuarios y reportes
             2 => [15, 16, 17],             // sucursales
             3 => [18],                     // roles
             4 => [19, 71, 72],             // especialidades, servicios y tipos de solicitud

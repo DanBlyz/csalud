@@ -19,8 +19,21 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 #[Layout('layouts.app')]
 class ReportesIndex extends Component
 {
-    // Pestaña o tipo de reporte activo: 'kardex', 'pacientes', 'convenios', 'flujo_caja'
+    // Pestaña o tipo de reporte activo: 'kardex', 'pacientes', 'convenios', 'flujo_caja', 'resumen_anual'
     public string $reporteActivo = 'kardex';
+
+    /**
+     * Mapeo de cada pestaña de reporte con su permiso granular de visualización.
+     *
+     * @var array<string, string>
+     */
+    protected static array $reportePermissions = [
+        'kardex' => 'reportes.kardex.ver',
+        'pacientes' => 'reportes.pacientes.ver',
+        'convenios' => 'reportes.convenios.ver',
+        'flujo_caja' => 'reportes.flujo_caja.ver',
+        'resumen_anual' => 'reportes.resumen_anual.ver',
+    ];
 
     // =========================================================================
     // FILTROS: REPORTE KARDEX DE MOVIMIENTOS DE INVENTARIO
@@ -122,6 +135,27 @@ class ReportesIndex extends Component
 
     public function mount(): void
     {
+        $user = Auth::user();
+        $permisosModuloReportes = array_merge(
+            ['reportes.ver', 'reportes.exportar'],
+            array_values(self::$reportePermissions)
+        );
+
+        if (! $user || ! $user->tieneAlgunPermiso($permisosModuloReportes)) {
+            abort(403, 'No cuenta con autorización para acceder al centro de reportes.');
+        }
+
+        // Si el usuario no tiene permiso para la pestaña activa actual, seleccionar la primera permitida
+        if (! isset(self::$reportePermissions[$this->reporteActivo]) || ! $this->puedeVerReporte($this->reporteActivo)) {
+            $this->reporteActivo = '';
+            foreach (self::$reportePermissions as $tipoKey => $permiso) {
+                if ($user->tienePermiso($permiso)) {
+                    $this->reporteActivo = $tipoKey;
+                    break;
+                }
+            }
+        }
+
         $now = Carbon::now();
 
         // Inicializar Kardex
@@ -153,8 +187,36 @@ class ReportesIndex extends Component
         $this->anual_sucursal_id = Auth::user()->sucursal_id;
     }
 
+    public function puedeVerReporte(string $tipo): bool
+    {
+        if (! isset(self::$reportePermissions[$tipo])) {
+            return false;
+        }
+
+        return Auth::user()?->tienePermiso(self::$reportePermissions[$tipo]) ?? false;
+    }
+
+    protected function autorizarReporte(string $tipo): bool
+    {
+        if (! $this->puedeVerReporte($tipo)) {
+            $this->dispatch('swal', [
+                'icon' => 'error',
+                'title' => 'Acceso Restringido',
+                'text' => 'No cuenta con permiso para visualizar este reporte.',
+            ]);
+
+            return false;
+        }
+
+        return true;
+    }
+
     public function cambiarTipoReporte(string $tipo): void
     {
+        if (! $this->autorizarReporte($tipo)) {
+            return;
+        }
+
         $this->reporteActivo = $tipo;
     }
 
@@ -216,6 +278,10 @@ class ReportesIndex extends Component
 
     public function previsualizarReporte(ReporteMovimientosService $service): void
     {
+        if (! $this->autorizarReporte('kardex')) {
+            return;
+        }
+
         $this->validate([
             'fecha_inicio' => ['required', 'date'],
             'fecha_fin' => ['required', 'date', 'after_or_equal:fecha_inicio'],
@@ -312,6 +378,10 @@ class ReportesIndex extends Component
 
     public function previsualizarReportePacientes(ReportePacientesService $service): void
     {
+        if (! $this->autorizarReporte('pacientes')) {
+            return;
+        }
+
         $this->validate([
             'pac_fecha_inicio' => ['required', 'date'],
             'pac_fecha_fin' => ['required', 'date', 'after_or_equal:pac_fecha_inicio'],
@@ -380,6 +450,10 @@ class ReportesIndex extends Component
 
     public function previsualizarReporteConvenio(ReportePlanillaConvenioService $service): void
     {
+        if (! $this->autorizarReporte('convenios')) {
+            return;
+        }
+
         $this->validate([
             'conv_institucion_id' => ['required', 'exists:instituciones,id'],
             'conv_mes' => ['required', 'integer', 'min:1', 'max:12'],
@@ -404,6 +478,10 @@ class ReportesIndex extends Component
 
     public function descargarExcelConvenio(ReportePlanillaConvenioService $service)
     {
+        if (! $this->autorizarReporte('convenios')) {
+            return null;
+        }
+
         if (! Auth::user()?->tienePermiso('reportes.exportar')) {
             $this->dispatch('swal', [
                 'icon' => 'error',
@@ -480,6 +558,10 @@ class ReportesIndex extends Component
 
     public function previsualizarReporteFlujoCaja(ReporteFlujoCajaService $service): void
     {
+        if (! $this->autorizarReporte('flujo_caja')) {
+            return;
+        }
+
         $this->validate([
             'flujo_mes' => ['required', 'integer', 'min:1', 'max:12'],
             'flujo_anio' => ['required', 'integer', 'min:2000', 'max:2100'],
@@ -500,6 +582,10 @@ class ReportesIndex extends Component
 
     public function descargarExcelFlujoCaja(ReporteFlujoCajaService $service)
     {
+        if (! $this->autorizarReporte('flujo_caja')) {
+            return null;
+        }
+
         if (! Auth::user()?->tienePermiso('reportes.exportar')) {
             $this->dispatch('swal', [
                 'icon' => 'error',
@@ -554,6 +640,10 @@ class ReportesIndex extends Component
 
     public function previsualizarReporteAnual(ReporteFlujoCajaService $service): void
     {
+        if (! $this->autorizarReporte('resumen_anual')) {
+            return;
+        }
+
         $this->validate([
             'anual_anio' => ['required', 'integer', 'min:2000', 'max:2100'],
             'anual_sucursal_id' => ['nullable', 'exists:sucursales,id'],
@@ -571,6 +661,10 @@ class ReportesIndex extends Component
 
     public function descargarExcelAnual(ReporteFlujoCajaService $service)
     {
+        if (! $this->autorizarReporte('resumen_anual')) {
+            return null;
+        }
+
         if (! Auth::user()?->tienePermiso('reportes.exportar')) {
             $this->dispatch('swal', [
                 'icon' => 'error',

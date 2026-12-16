@@ -15,7 +15,7 @@ class PermisoSeeder extends Seeder
     {
         $permisos = [
             // ==========================================
-            // MÓDULO 1: ADMINISTRACIÓN Y SISTEMA (1-4, 11-21)
+            // MÓDULO 1: ADMINISTRACIÓN Y SISTEMA (1-4, 11-21, 71-72, 99-103)
             // ==========================================
             1 => ['nombre' => 'gestion-usuarios', 'descripcion' => 'Acceso general al módulo de usuarios y personal'],
             11 => ['nombre' => 'usuarios.crear', 'descripcion' => 'Registrar y crear nuevas cuentas de usuarios'],
@@ -34,8 +34,13 @@ class PermisoSeeder extends Seeder
             4 => ['nombre' => 'gestion-catalogos', 'descripcion' => 'Acceso general a catálogos maestros de especialidades y servicios'],
             19 => ['nombre' => 'catalogos.gestionar', 'descripcion' => 'Crear y modificar catálogo de especialidades y servicios clínicos'],
 
-            20 => ['nombre' => 'reportes.ver', 'descripcion' => 'Visualización de reportes, estadísticas y flujo de caja'],
+            20 => ['nombre' => 'reportes.ver', 'descripcion' => 'Acceso general al centro de reportes del sistema'],
             21 => ['nombre' => 'reportes.exportar', 'descripcion' => 'Exportar reportes del sistema en formatos PDF y Excel'],
+            99 => ['nombre' => 'reportes.kardex.ver', 'descripcion' => 'Visualizar reporte de Kardex y movimientos de inventario'],
+            100 => ['nombre' => 'reportes.pacientes.ver', 'descripcion' => 'Visualizar reporte de ingresos, salidas y habitaciones de pacientes'],
+            101 => ['nombre' => 'reportes.convenios.ver', 'descripcion' => 'Visualizar reporte de planilla de pacientes por convenio / institución'],
+            102 => ['nombre' => 'reportes.flujo_caja.ver', 'descripcion' => 'Visualizar reporte mensual de flujo de caja, ingresos y egresos'],
+            103 => ['nombre' => 'reportes.resumen_anual.ver', 'descripcion' => 'Visualizar reporte de resumen anual de ingresos y gastos'],
 
             71 => ['nombre' => 'tipos-solicitudes.ver', 'descripcion' => 'Consultar listado de tipos de solicitudes y exámenes médicos'],
             72 => ['nombre' => 'tipos-solicitudes.gestionar', 'descripcion' => 'Crear, editar y eliminar tipos de solicitudes médicas'],

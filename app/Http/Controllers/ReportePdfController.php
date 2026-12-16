@@ -19,6 +19,11 @@ class ReportePdfController extends Controller
      */
     public function movimientos(Request $request, ReporteMovimientosService $service): Response
     {
+        $user = $request->user();
+        if (! $user || ! $user->tienePermiso('reportes.kardex.ver') || ! $user->tienePermiso('reportes.exportar')) {
+            abort(403, 'No cuenta con autorización para exportar el reporte de Kardex de movimientos.');
+        }
+
         $fechaInicio = $request->query('fecha_inicio', Carbon::now()->startOfMonth()->toDateString());
         $fechaFin = $request->query('fecha_fin', Carbon::now()->toDateString());
         $productoId = $request->filled('producto_id') ? (int) $request->query('producto_id') : null;
@@ -56,6 +61,11 @@ class ReportePdfController extends Controller
      */
     public function pacientes(Request $request, ReportePacientesService $service): Response
     {
+        $user = $request->user();
+        if (! $user || ! $user->tienePermiso('reportes.pacientes.ver') || ! $user->tienePermiso('reportes.exportar')) {
+            abort(403, 'No cuenta con autorización para exportar el reporte de ingresos y salidas de pacientes.');
+        }
+
         $fechaInicio = $request->query('fecha_inicio', Carbon::now()->startOfMonth()->toDateString());
         $fechaFin = $request->query('fecha_fin', Carbon::now()->toDateString());
         $institucionId = $request->filled('institucion_id') ? (int) $request->query('institucion_id') : null;

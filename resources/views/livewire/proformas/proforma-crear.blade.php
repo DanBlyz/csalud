@@ -1017,7 +1017,7 @@
                     class="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-md shadow-blue-500/25 hover:shadow-lg transition-all transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                     <span wire:loading.remove wire:target="abrirProforma">
-                        <i class="fas fa-save me-1.5"></i> Aperturar Proforma y Registrar Todo en Lote
+                        <i class="fas fa-save me-1.5"></i> Aperturar Proforma
                     </span>
                     <span wire:loading wire:target="abrirProforma" class="flex items-center gap-2">
                         <i class="fas fa-spinner fa-spin"></i> Registrando expediente completo...

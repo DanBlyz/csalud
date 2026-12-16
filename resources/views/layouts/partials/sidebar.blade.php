@@ -316,7 +316,7 @@
             'gestion-usuarios', 'usuarios.crear', 'usuarios.editar', 'usuarios.eliminar', 'usuarios.permisos',
             'gestion-catalogos', 'catalogos.gestionar',
             'tipos-solicitudes.ver', 'tipos-solicitudes.gestionar',
-            'reportes.ver', 'reportes.exportar',
+            'reportes.ver', 'reportes.exportar', 'reportes.kardex.ver', 'reportes.pacientes.ver', 'reportes.convenios.ver', 'reportes.flujo_caja.ver', 'reportes.resumen_anual.ver',
         ])
             <div class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 Administración
@@ -371,7 +371,7 @@
             @endanypermiso
 
             <!-- Reportes del Sistema -->
-            @anypermiso(['reportes.ver', 'reportes.exportar'])
+            @anypermiso(['reportes.ver', 'reportes.exportar', 'reportes.kardex.ver', 'reportes.pacientes.ver', 'reportes.convenios.ver', 'reportes.flujo_caja.ver', 'reportes.resumen_anual.ver'])
                 <a href="{{ route('administracion.reportes') }}" {{ request()->routeIs('administracion.reportes*') ? 'data-sidebar-active=true' : '' }} class="flex items-center px-3 py-2 rounded-md font-medium text-xs transition-colors {{ request()->routeIs('administracion.reportes*') ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                     <i class="fas fa-file-invoice w-5 text-sm {{ request()->routeIs('administracion.reportes*') ? 'text-white' : 'text-teal-400' }}"></i>
                     <span class="ms-2">Reportes</span>
