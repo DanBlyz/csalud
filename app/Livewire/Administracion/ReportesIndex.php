@@ -13,6 +13,7 @@ use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
@@ -20,6 +21,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 class ReportesIndex extends Component
 {
     // Pestaña o tipo de reporte activo: 'kardex', 'pacientes', 'convenios', 'flujo_caja', 'resumen_anual'
+    #[Url(except: 'kardex')]
     public string $reporteActivo = 'kardex';
 
     /**
@@ -128,10 +130,6 @@ class ReportesIndex extends Component
      * @var array<string, mixed>|null
      */
     public ?array $anual_datosReporte = null;
-
-    protected $queryString = [
-        'reporteActivo' => ['except' => 'kardex'],
-    ];
 
     public function mount(): void
     {

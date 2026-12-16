@@ -55,7 +55,7 @@ class DespachosIndex extends Component
 
     public ?int $extra_lote_id = null;
 
-    public int $extra_cantidad = 1;
+    public int|string|null $extra_cantidad = 1;
 
     public ?string $extra_observaciones = null;
 
@@ -86,7 +86,7 @@ class DespachosIndex extends Component
 
     public int $receta_nuevo_stock_disponible = 0;
 
-    public int $receta_nuevo_cantidad = 1;
+    public int|string|null $receta_nuevo_cantidad = 1;
 
     public string $receta_nuevo_indicaciones = '';
 
@@ -113,7 +113,7 @@ class DespachosIndex extends Component
 
     public int $extra_directo_stock_disponible = 0;
 
-    public int $extra_directo_cantidad = 1;
+    public int|string|null $extra_directo_cantidad = 1;
 
     public string $extra_directo_observaciones = '';
 
@@ -316,7 +316,9 @@ class DespachosIndex extends Component
         $lote = Lote::with('producto')->find($this->extra_lote_id);
         $stockEnSeccion = $lote ? $lote->stockEnSeccion($this->extra_seccion_id) : 0;
 
-        if (! $lote || $stockEnSeccion < $this->extra_cantidad) {
+        $cantidadSolicitada = (int) $this->extra_cantidad;
+
+        if (! $lote || $stockEnSeccion < $cantidadSolicitada) {
             $this->dispatch('swal', [
                 'type' => 'error',
                 'title' => 'Stock insuficiente en la sección',
@@ -332,7 +334,7 @@ class DespachosIndex extends Component
         $yaExiste = false;
         foreach ($this->extrasItems as $key => $item) {
             if ($item['lote_id'] === $lote->id && $item['seccion_id'] === $this->extra_seccion_id) {
-                $nuevaCantidad = $item['cantidad'] + $this->extra_cantidad;
+                $nuevaCantidad = $item['cantidad'] + $cantidadSolicitada;
                 if ($nuevaCantidad > $stockEnSeccion) {
                     $this->dispatch('swal', [
                         'type' => 'error',
@@ -361,9 +363,9 @@ class DespachosIndex extends Component
                 'seccion_id' => $this->extra_seccion_id,
                 'seccion_nombre' => $seccion?->nombre ?? 'Almacén',
                 'stock_disponible' => $stockEnSeccion,
-                'cantidad' => $this->extra_cantidad,
+                'cantidad' => $cantidadSolicitada,
                 'precio_unitario' => $precio,
-                'subtotal' => round($this->extra_cantidad * $precio, 2),
+                'subtotal' => round($cantidadSolicitada * $precio, 2),
                 'observaciones' => $this->extra_observaciones,
             ];
         }

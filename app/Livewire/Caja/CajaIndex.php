@@ -10,6 +10,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -18,8 +19,10 @@ class CajaIndex extends Component
 {
     use WithPagination;
 
+    #[Url(except: 'pendientes')]
     public string $activeTab = 'pendientes'; // pendientes, pagadas, movimientos, arqueo
 
+    #[Url(except: '')]
     public string $search = '';
 
     public int $perPage = 10;
@@ -71,18 +74,22 @@ class CajaIndex extends Component
 
     public string $cierre_observaciones = '';
 
-    protected $queryString = [
-        'activeTab' => ['except' => 'pendientes'],
-        'search' => ['except' => ''],
-        'page' => ['except' => 1],
-    ];
-
     public function mount(): void
     {
         $this->sucursalId = Auth::user()->sucursal_id;
     }
 
     public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingPerPage(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingSucursalId(): void
     {
         $this->resetPage();
     }

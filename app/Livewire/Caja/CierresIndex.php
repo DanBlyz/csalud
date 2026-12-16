@@ -13,6 +13,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -21,12 +22,15 @@ class CierresIndex extends Component
 {
     use WithPagination;
 
+    #[Url(except: '')]
     public string $search = '';
 
     public int $perPage = 10;
 
+    #[Url]
     public ?int $filtroAnio = null;
 
+    #[Url(except: '')]
     public string $filtroEstado = '';
 
     public ?int $filtroSucursal = null;
@@ -72,16 +76,11 @@ class CierresIndex extends Component
 
     public string $partida_observaciones = '';
 
-    protected $queryString = [
-        'search' => ['except' => ''],
-        'filtroAnio' => ['except' => null],
-        'filtroEstado' => ['except' => ''],
-        'page' => ['except' => 1],
-    ];
-
     public function mount(): void
     {
-        $this->filtroAnio = (int) date('Y');
+        if ($this->filtroAnio === null) {
+            $this->filtroAnio = (int) date('Y');
+        }
         $this->filtroSucursal = Auth::user()->sucursal_id;
 
         $this->nuevo_anio = (int) date('Y');
@@ -92,6 +91,11 @@ class CierresIndex extends Component
     }
 
     public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingPerPage(): void
     {
         $this->resetPage();
     }

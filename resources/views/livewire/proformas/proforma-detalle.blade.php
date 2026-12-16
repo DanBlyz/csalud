@@ -6220,7 +6220,7 @@
                             <div class="flex items-center justify-between text-xs px-1 text-slate-500">
                                 <span>Subtotal línea:</span>
                                 <span class="font-mono font-bold text-amber-600 dark:text-amber-400">
-                                    Bs. {{ number_format(((int) $consumo_cantidad) * ((float) $consumo_precio_unitario), 2) }}
+                                    Bs. {{ number_format(((int) ($consumo_cantidad ?: 0)) * ((float) ($consumo_precio_unitario ?: 0)), 2) }}
                                 </span>
                             </div>
 

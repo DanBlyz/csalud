@@ -249,7 +249,7 @@ class ProformaDetalle extends Component
 
     public string $cir_medicamento_area = 'Anestesiología'; // Anestesiología o Enfermería
 
-    public int $cir_medicamento_cantidad = 1;
+    public int|string|null $cir_medicamento_cantidad = 1;
 
     public string $cir_medicamento_costo_unitario = '0.00';
 
@@ -391,7 +391,7 @@ class ProformaDetalle extends Component
 
     public ?int $consumo_producto_id = null;
 
-    public int $consumo_cantidad = 1;
+    public int|string|null $consumo_cantidad = 1;
 
     public string $consumo_precio_unitario = '0.00';
 
@@ -418,7 +418,7 @@ class ProformaDetalle extends Component
 
     public ?int $despacho_extra_lote_id = null;
 
-    public int $despacho_extra_cantidad = 1;
+    public int|string|null $despacho_extra_cantidad = 1;
 
     public ?string $despacho_extra_observaciones = null;
 
@@ -1177,7 +1177,7 @@ class ProformaDetalle extends Component
             return;
         }
 
-        if ($this->cir_medicamento_cantidad <= 0) {
+        if ((int) $this->cir_medicamento_cantidad <= 0) {
             $this->dispatch('swal', [
                 'icon' => 'warning',
                 'title' => 'Cantidad Inválida',
@@ -3455,7 +3455,9 @@ class ProformaDetalle extends Component
         $lote = Lote::with('producto')->find($this->despacho_extra_lote_id);
         $stockEnSeccion = $lote ? $lote->stockEnSeccion($this->despacho_extra_seccion_id) : 0;
 
-        if (! $lote || $stockEnSeccion < $this->despacho_extra_cantidad) {
+        $cantidadSolicitada = (int) $this->despacho_extra_cantidad;
+
+        if (! $lote || $stockEnSeccion < $cantidadSolicitada) {
             $this->dispatch('swal', [
                 'icon' => 'error',
                 'title' => 'Stock insuficiente en la sección',
@@ -3470,7 +3472,7 @@ class ProformaDetalle extends Component
         $yaExiste = false;
         foreach ($this->despachosExtrasItems as $key => $item) {
             if ($item['lote_id'] === $lote->id && $item['seccion_id'] === $this->despacho_extra_seccion_id) {
-                $nuevaCantidad = $item['cantidad'] + $this->despacho_extra_cantidad;
+                $nuevaCantidad = $item['cantidad'] + $cantidadSolicitada;
                 if ($nuevaCantidad > $stockEnSeccion) {
                     $this->dispatch('swal', [
                         'icon' => 'error',
@@ -3499,9 +3501,9 @@ class ProformaDetalle extends Component
                 'seccion_id' => $this->despacho_extra_seccion_id,
                 'seccion_nombre' => $seccion?->nombre ?? 'Almacén',
                 'stock_disponible' => $stockEnSeccion,
-                'cantidad' => $this->despacho_extra_cantidad,
+                'cantidad' => $cantidadSolicitada,
                 'precio_unitario' => $precio,
-                'subtotal' => round($this->despacho_extra_cantidad * $precio, 2),
+                'subtotal' => round($cantidadSolicitada * $precio, 2),
                 'observaciones' => $this->despacho_extra_observaciones,
             ];
         }
