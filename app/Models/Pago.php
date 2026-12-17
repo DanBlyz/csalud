@@ -19,6 +19,7 @@ class Pago extends Model
         'proforma_id',
         'tipo_movimiento',
         'categoria',
+        'categoria_caja_id',
         'tipo_pago',
         'concepto',
         'monto',
@@ -49,6 +50,19 @@ class Pago extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function categoriaCaja(): BelongsTo
+    {
+        return $this->belongsTo(CategoriaCaja::class, 'categoria_caja_id');
+    }
+
+    /**
+     * Nombre vigente de la categoría (prioriza la relación por ID y hace fallback al nombre histórico).
+     */
+    public function nombreCategoria(): string
+    {
+        return $this->categoriaCaja?->nombre ?? (string) $this->categoria;
     }
 
     public function isIngreso(): bool

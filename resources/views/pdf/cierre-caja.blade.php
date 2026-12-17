@@ -340,7 +340,7 @@
                         <td>{{ $p->created_at ? $p->created_at->format('H:i') : '-' }}</td>
                         <td>
                             <strong>{{ $p->tipo_movimiento }}</strong><br>
-                            <span style="font-size: 9px; color: #64748b;">{{ $p->categoria }}</span>
+                            <span style="font-size: 9px; color: #64748b;">{{ $p->nombreCategoria() }}</span>
                         </td>
                         <td>{{ $p->concepto }}</td>
                         <td>

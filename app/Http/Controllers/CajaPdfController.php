@@ -13,7 +13,7 @@ class CajaPdfController extends Controller
      */
     public function actaCierre(Caja $caja): Response
     {
-        $caja->load(['sucursal', 'user', 'pagos.user']);
+        $caja->load(['sucursal', 'user', 'pagos.user', 'pagos.categoriaCaja']);
 
         $pdf = Pdf::loadView('pdf.cierre-caja', [
             'caja' => $caja,

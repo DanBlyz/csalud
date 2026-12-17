@@ -15,7 +15,7 @@ class PermisoSeeder extends Seeder
     {
         $permisos = [
             // ==========================================
-            // MÓDULO 1: ADMINISTRACIÓN Y SISTEMA (1-4, 11-21, 71-72, 99-104)
+            // MÓDULO 1: ADMINISTRACIÓN Y SISTEMA (1-4, 11-21, 71-72, 99-106)
             // ==========================================
             1 => ['nombre' => 'gestion-usuarios', 'descripcion' => 'Acceso general al módulo de usuarios y personal'],
             11 => ['nombre' => 'usuarios.crear', 'descripcion' => 'Registrar y crear nuevas cuentas de usuarios'],
@@ -45,6 +45,9 @@ class PermisoSeeder extends Seeder
 
             71 => ['nombre' => 'tipos-solicitudes.ver', 'descripcion' => 'Consultar listado de tipos de solicitudes y exámenes médicos'],
             72 => ['nombre' => 'tipos-solicitudes.gestionar', 'descripcion' => 'Crear, editar y eliminar tipos de solicitudes médicas'],
+
+            105 => ['nombre' => 'categorias-caja.ver', 'descripcion' => 'Consultar listado de categorías de ingresos y salidas de caja'],
+            106 => ['nombre' => 'categorias-caja.gestionar', 'descripcion' => 'Crear, editar, activar/desactivar y eliminar categorías de ingresos y salidas de caja'],
 
             // ==========================================
             // MÓDULO 2: PACIENTES E INSTITUCIONES (5, 22-26)

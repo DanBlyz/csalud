@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             PermisoSeeder::class,
             UserSeeder::class,
             CategoriaSeeder::class,
+            CategoriaCajaSeeder::class,
             // TipoSolicitudSeeder::class,
             // MarcaSeeder::class,
             // ProveedorSeeder::class,

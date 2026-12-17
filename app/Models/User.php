@@ -147,7 +147,7 @@ class User extends Authenticatable
             1 => [11, 12, 13, 14, 20, 21, 99, 100, 101, 102, 103, 104], // usuarios y reportes
             2 => [15, 16, 17],             // sucursales
             3 => [18],                     // roles
-            4 => [19, 71, 72],             // especialidades, servicios y tipos de solicitud
+            4 => [19, 71, 72, 105, 106],   // especialidades, servicios, tipos de solicitud y categorías de caja
             5 => [22, 23, 24, 25, 26],     // pacientes e instituciones
             6 => [6, 27],                  // crear proforma
             7 => array_merge([8], range(27, 46), range(73, 88), range(94, 96)), // proformas

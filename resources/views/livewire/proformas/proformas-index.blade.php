@@ -281,7 +281,12 @@
 
                             <!-- Total -->
                             <td class="py-3.5 px-4 text-right font-mono font-bold text-sm text-slate-900 dark:text-white">
-                                Bs. {{ number_format($proforma->costo_total, 2) }}
+                                Bs. {{ number_format($proforma->totalNeto(), 2) }}
+                                @if ((float) ($proforma->descuento ?? 0) > 0)
+                                    <div class="text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                                        Desc: -Bs. {{ number_format($proforma->descuento, 2) }}
+                                    </div>
+                                @endif
                             </td>
 
                             <!-- Acciones -->

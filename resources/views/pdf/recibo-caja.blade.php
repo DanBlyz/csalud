@@ -260,6 +260,16 @@
                         <td style="color: #475569;">Costo Total Proforma:</td>
                         <td class="text-right font-mono">Bs. {{ number_format($proforma->costo_total, 2) }}</td>
                     </tr>
+                    @if((float) ($proforma->descuento ?? 0) > 0)
+                        <tr>
+                            <td style="color: #b45309; font-weight: bold;">(-) Descuento Aplicado:</td>
+                            <td class="text-right font-mono font-bold" style="color: #b45309;">- Bs. {{ number_format($proforma->descuento, 2) }}</td>
+                        </tr>
+                        <tr>
+                            <td style="color: #0f172a; font-weight: bold;">Total Neto a Pagar:</td>
+                            <td class="text-right font-mono font-bold" style="color: #0f172a;">Bs. {{ number_format($proforma->totalNeto(), 2) }}</td>
+                        </tr>
+                    @endif
                     <tr class="total-row">
                         <td>TOTAL ABONADO / RECIBIDO:</td>
                         <td class="text-right font-mono">Bs. {{ number_format($proforma->totalPagado(), 2) }}</td>

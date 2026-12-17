@@ -29,6 +29,7 @@ class Proforma extends Model
         'pieza',
         'estado',
         'costo_total',
+        'descuento',
         'usuario_creador_id',
         'usuario_modificador_id',
         'usuario_eliminador_id',
@@ -40,6 +41,7 @@ class Proforma extends Model
             'fecha_ingreso' => 'datetime',
             'fecha_salida' => 'datetime',
             'costo_total' => 'decimal:2',
+            'descuento' => 'decimal:2',
         ];
     }
 
@@ -208,11 +210,19 @@ class Proforma extends Model
     }
 
     /**
-     * Saldo pendiente de pago.
+     * Total neto a pagar por el paciente tras aplicar el descuento registrado en la proforma.
+     */
+    public function totalNeto(): float
+    {
+        return max(0.00, round((float) $this->costo_total - (float) ($this->descuento ?? 0), 2));
+    }
+
+    /**
+     * Saldo pendiente de pago (costo neto menos total abonado).
      */
     public function saldoPendiente(): float
     {
-        return max(0.00, (float) $this->costo_total - $this->totalPagado());
+        return max(0.00, round($this->totalNeto() - $this->totalPagado(), 2));
     }
 
     /**

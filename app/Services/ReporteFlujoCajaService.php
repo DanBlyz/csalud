@@ -118,6 +118,7 @@ class ReporteFlujoCajaService
                 });
             })
             ->with([
+                'pagos.categoriaCaja',
                 'pagos.proforma.servicios.servicio',
                 'pagos.proforma.consumosExtras',
                 'pagos.proforma.despachosFarmacia',
@@ -232,12 +233,12 @@ class ReporteFlujoCajaService
                         }
                     } else {
                         // Ingreso Extra: clasificar según categoría o concepto
-                        $claveAsignada = $this->clasificarIngresoExtra($pago->categoria, $pago->concepto);
+                        $claveAsignada = $this->clasificarIngresoExtra($pago->nombreCategoria(), $pago->concepto);
                         $valoresIngresos[$claveAsignada] += $monto;
                     }
                 } elseif ($pago->isEgreso()) {
                     $totalEgresosCaja += $monto;
-                    $claveEgreso = $this->clasificarEgreso($pago->categoria, $pago->concepto);
+                    $claveEgreso = $this->clasificarEgreso($pago->nombreCategoria(), $pago->concepto);
                     $valoresEgresos[$claveEgreso] += $monto;
                 }
             }
@@ -656,6 +657,7 @@ class ReporteFlujoCajaService
                 });
             })
             ->with([
+                'pagos.categoriaCaja',
                 'pagos.proforma.servicios.servicio',
                 'pagos.proforma.consumosExtras',
                 'pagos.proforma.despachosFarmacia',
@@ -769,12 +771,12 @@ class ReporteFlujoCajaService
                             }
                         }
                     } else {
-                        $claveAsignada = $this->clasificarIngresoExtra($pago->categoria, $pago->concepto);
+                        $claveAsignada = $this->clasificarIngresoExtra($pago->nombreCategoria(), $pago->concepto);
                         $mesesData[$mesCaja]['valores_ingresos'][$claveAsignada] += $monto;
                     }
                 } elseif ($pago->isEgreso()) {
                     $mesesData[$mesCaja]['total_egresos'] += $monto;
-                    $claveEgreso = $this->clasificarEgreso($pago->categoria, $pago->concepto);
+                    $claveEgreso = $this->clasificarEgreso($pago->nombreCategoria(), $pago->concepto);
                     $mesesData[$mesCaja]['valores_egresos'][$claveEgreso] += $monto;
                 }
             }

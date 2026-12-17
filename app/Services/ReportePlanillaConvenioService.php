@@ -248,6 +248,8 @@ class ReportePlanillaConvenioService
                 $totalColumna += $valores[$clave];
             }
 
+            $descuentoProf = round(max(0.00, (float) ($proforma->descuento ?? 0)), 2);
+
             $columnasPacientes[] = [
                 'index' => $colIndex++,
                 'proforma_id' => $proforma->id,
@@ -258,8 +260,8 @@ class ReportePlanillaConvenioService
                 'datos_generales' => $datosGenerales,
                 'valores' => $valores,
                 'total' => round($totalColumna, 2),
-                'descuento' => 0.00,
-                'total_a_cancelar' => round($totalColumna, 2),
+                'descuento' => $descuentoProf,
+                'total_a_cancelar' => round(max(0.00, $totalColumna - $descuentoProf), 2),
             ];
         }
 

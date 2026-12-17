@@ -3,12 +3,14 @@
 namespace App\Livewire\Caja;
 
 use App\Models\Caja;
+use App\Models\CategoriaCaja;
 use App\Models\Pago;
 use App\Models\Proforma;
 use App\Models\Sucursal;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -36,6 +38,8 @@ class CajaIndex extends Component
 
     public ?Proforma $proformaCobro = null;
 
+    public string|float|null $cobro_descuento = '0.00';
+
     /**
      * @var array<int, array{tipo_pago: string, monto: string|float, numero_referencia: string}>
      */
@@ -53,7 +57,9 @@ class CajaIndex extends Component
 
     public string $mov_tipo_movimiento = 'Ingreso Extra'; // Ingreso Extra, Egreso Caja
 
-    public string $mov_categoria = 'Extra'; // Extra, Gasto Operativo, Servicio Básico, Insumos, Sueldo, Honorario, Otro
+    public int|string|null $mov_categoria_caja_id = null;
+
+    public string $mov_categoria = '';
 
     public string $mov_tipo_pago = 'Efectivo'; // Efectivo, QR, Transferencia
 
@@ -236,12 +242,37 @@ class CajaIndex extends Component
 
         $this->resetValidation();
         $this->mov_tipo_movimiento = in_array($tipo, ['Ingreso Extra', 'Egreso Caja'], true) ? $tipo : 'Ingreso Extra';
-        $this->mov_categoria = $this->mov_tipo_movimiento === 'Ingreso Extra' ? 'Extra' : 'Gasto Operativo';
+        $this->seleccionarPrimeraCategoriaActiva($this->mov_tipo_movimiento);
         $this->mov_tipo_pago = 'Efectivo';
         $this->mov_concepto = '';
         $this->mov_monto = '';
         $this->mov_numero_referencia = '';
         $this->modalMovimientoOpen = true;
+    }
+
+    public function seleccionarTipoMovimiento(string $tipo): void
+    {
+        $this->mov_tipo_movimiento = in_array($tipo, ['Ingreso Extra', 'Egreso Caja'], true) ? $tipo : 'Ingreso Extra';
+        $this->seleccionarPrimeraCategoriaActiva($this->mov_tipo_movimiento);
+        $this->resetErrorBag(['mov_categoria', 'mov_categoria_caja_id']);
+    }
+
+    public function updatedMovTipoMovimiento(): void
+    {
+        $this->seleccionarPrimeraCategoriaActiva($this->mov_tipo_movimiento);
+    }
+
+    private function seleccionarPrimeraCategoriaActiva(string $tipoMovimiento): void
+    {
+        $tipoCategoria = CategoriaCaja::tipoDesdeMovimiento($tipoMovimiento);
+
+        $primera = CategoriaCaja::activas()
+            ->porTipo($tipoCategoria)
+            ->orderBy('nombre')
+            ->first();
+
+        $this->mov_categoria_caja_id = $primera?->id;
+        $this->mov_categoria = $primera?->nombre ?? '';
     }
 
     public function cerrarModalMovimiento(): void
@@ -275,17 +306,61 @@ class CajaIndex extends Component
             return;
         }
 
-        $this->validate([
-            'mov_tipo_movimiento' => ['required', 'in:Ingreso Extra,Egreso Caja'],
-            'mov_categoria' => ['required', 'string', 'max:50'],
-            'mov_tipo_pago' => ['required', 'in:Efectivo,QR,Transferencia'],
-            'mov_concepto' => ['required', 'string', 'min:3', 'max:255'],
-            'mov_monto' => ['required', 'numeric', 'min:0.01'],
-            'mov_numero_referencia' => ['nullable', 'string', 'max:100'],
-        ], [
-            'mov_concepto.required' => 'La descripción o concepto del movimiento es obligatorio.',
-            'mov_monto.min' => 'El monto debe ser mayor a 0.',
-        ]);
+        $tipoCategoria = CategoriaCaja::tipoDesdeMovimiento($this->mov_tipo_movimiento);
+        $hayCategoriasActivas = CategoriaCaja::activas()->porTipo($tipoCategoria)->exists();
+
+        // Compatibilidad si se asignó solo el nombre de categoría (ej. pruebas o llamadas directas) sin ID explícito
+        if ($hayCategoriasActivas && empty($this->mov_categoria_caja_id) && trim($this->mov_categoria) !== '') {
+            $matchPorNombre = CategoriaCaja::activas()
+                ->porTipo($tipoCategoria)
+                ->where('nombre', trim($this->mov_categoria))
+                ->first();
+
+            if ($matchPorNombre) {
+                $this->mov_categoria_caja_id = $matchPorNombre->id;
+            }
+        }
+
+        if ($hayCategoriasActivas) {
+            $this->validate([
+                'mov_tipo_movimiento' => ['required', 'in:Ingreso Extra,Egreso Caja'],
+                'mov_categoria_caja_id' => [
+                    'required',
+                    'integer',
+                    Rule::exists('categorias_caja', 'id')
+                        ->where(fn ($query) => $query->where('tipo', $tipoCategoria)->where('estado', true)->whereNull('deleted_at')),
+                ],
+                'mov_tipo_pago' => ['required', 'in:Efectivo,QR,Transferencia'],
+                'mov_concepto' => ['required', 'string', 'min:3', 'max:255'],
+                'mov_monto' => ['required', 'numeric', 'min:0.01'],
+                'mov_numero_referencia' => ['nullable', 'string', 'max:100'],
+            ], [
+                'mov_categoria_caja_id.required' => 'Debe seleccionar una categoría válida para este movimiento.',
+                'mov_categoria_caja_id.exists' => 'La categoría seleccionada no existe o no se encuentra activa para este tipo de movimiento.',
+                'mov_concepto.required' => 'La descripción o concepto del movimiento es obligatorio.',
+                'mov_monto.min' => 'El monto debe ser mayor a 0.',
+            ]);
+
+            $categoriaSeleccionada = CategoriaCaja::findOrFail((int) $this->mov_categoria_caja_id);
+            $categoriaNombre = $categoriaSeleccionada->nombre;
+            $categoriaId = $categoriaSeleccionada->id;
+        } else {
+            $this->validate([
+                'mov_tipo_movimiento' => ['required', 'in:Ingreso Extra,Egreso Caja'],
+                'mov_categoria' => ['required', 'string', 'max:100'],
+                'mov_tipo_pago' => ['required', 'in:Efectivo,QR,Transferencia'],
+                'mov_concepto' => ['required', 'string', 'min:3', 'max:255'],
+                'mov_monto' => ['required', 'numeric', 'min:0.01'],
+                'mov_numero_referencia' => ['nullable', 'string', 'max:100'],
+            ], [
+                'mov_categoria.required' => 'Debe seleccionar una categoría válida para este movimiento.',
+                'mov_concepto.required' => 'La descripción o concepto del movimiento es obligatorio.',
+                'mov_monto.min' => 'El monto debe ser mayor a 0.',
+            ]);
+
+            $categoriaNombre = trim($this->mov_categoria);
+            $categoriaId = null;
+        }
 
         if (in_array($this->mov_tipo_pago, ['Transferencia']) && empty(trim($this->mov_numero_referencia))) {
             $this->addError('mov_numero_referencia', 'El número de comprobante o referencia es obligatorio para transferencias.');
@@ -313,7 +388,8 @@ class CajaIndex extends Component
             'caja_id' => $caja->id,
             'proforma_id' => null,
             'tipo_movimiento' => $this->mov_tipo_movimiento,
-            'categoria' => trim($this->mov_categoria),
+            'categoria' => $categoriaNombre,
+            'categoria_caja_id' => $categoriaId,
             'tipo_pago' => $this->mov_tipo_pago,
             'concepto' => trim($this->mov_concepto),
             'monto' => $monto,
@@ -501,8 +577,9 @@ class CajaIndex extends Component
 
         $this->proformaCobroId = $proforma->id;
         $this->proformaCobro = $proforma;
+        $this->cobro_descuento = number_format((float) ($proforma->descuento ?? 0), 2, '.', '');
 
-        // Inicializar con una línea de pago sugerida con el saldo pendiente
+        // Inicializar con una línea de pago sugerida con el saldo pendiente neto
         $this->lineasPago = [
             [
                 'tipo_pago' => 'Efectivo',
@@ -519,8 +596,40 @@ class CajaIndex extends Component
         $this->modalCobroOpen = false;
         $this->proformaCobroId = null;
         $this->proformaCobro = null;
+        $this->cobro_descuento = '0.00';
         $this->lineasPago = [];
         $this->resetValidation();
+    }
+
+    public function updatedCobroDescuento(): void
+    {
+        if (! $this->proformaCobro) {
+            return;
+        }
+
+        $this->resetErrorBag('cobro_descuento');
+
+        if (count($this->lineasPago) === 1) {
+            $this->lineasPago[0]['monto'] = number_format($this->saldoPendienteConDescuento(), 2, '.', '');
+        }
+    }
+
+    /**
+     * Calcula el saldo pendiente en vivo considerando el descuento ingresado en el modal de cobro.
+     */
+    private function saldoPendienteConDescuento(): float
+    {
+        if (! $this->proformaCobro) {
+            return 0.00;
+        }
+
+        $descuento = ($this->cobro_descuento === '' || $this->cobro_descuento === null)
+            ? 0.00
+            : max(0.00, (float) $this->cobro_descuento);
+
+        $neto = max(0.00, round((float) $this->proformaCobro->costo_total - $descuento, 2));
+
+        return max(0.00, round($neto - $this->proformaCobro->totalPagado(), 2));
     }
 
     /**
@@ -533,7 +642,7 @@ class CajaIndex extends Component
             $totalYaAsignado += (float) ($linea['monto'] ?? 0);
         }
 
-        $saldoRestante = max(0.00, ($this->proformaCobro?->saldoPendiente() ?? 0) - $totalYaAsignado);
+        $saldoRestante = max(0.00, $this->saldoPendienteConDescuento() - $totalYaAsignado);
 
         $this->lineasPago[] = [
             'tipo_pago' => 'QR',
@@ -554,7 +663,7 @@ class CajaIndex extends Component
     }
 
     /**
-     * Autocompleta el monto de la línea con el saldo restante.
+     * Autocompleta el monto de la línea con el saldo restante (considerando descuento).
      */
     public function llenarSaldoRestante(int $index): void
     {
@@ -569,7 +678,7 @@ class CajaIndex extends Component
             }
         }
 
-        $restante = max(0.00, $this->proformaCobro->saldoPendiente() - $otrosMontos);
+        $restante = max(0.00, $this->saldoPendienteConDescuento() - $otrosMontos);
         $this->lineasPago[$index]['monto'] = number_format($restante, 2, '.', '');
     }
 
@@ -608,9 +717,29 @@ class CajaIndex extends Component
         $this->proformaCobro->recalcularTotal();
         $this->proformaCobro->refresh();
 
-        $saldoPendiente = $this->proformaCobro->saldoPendiente();
+        if ($this->cobro_descuento === '' || $this->cobro_descuento === null) {
+            $this->cobro_descuento = '0.00';
+        }
 
-        if ($saldoPendiente <= 0) {
+        if (! is_numeric($this->cobro_descuento) || (float) $this->cobro_descuento < 0) {
+            $this->addError('cobro_descuento', 'El descuento debe ser un monto válido mayor o igual a 0.');
+
+            return;
+        }
+
+        $descuento = round((float) $this->cobro_descuento, 2);
+        $totalPagadoPrevio = $this->proformaCobro->totalPagado();
+        $maxDescuentoPermitido = max(0.00, round((float) $this->proformaCobro->costo_total - $totalPagadoPrevio, 2));
+
+        if ($descuento > $maxDescuentoPermitido) {
+            $this->addError('cobro_descuento', 'El descuento no puede superar el saldo pendiente antes de descuento (Bs. '.number_format($maxDescuentoPermitido, 2).').');
+
+            return;
+        }
+
+        $saldoPendiente = max(0.00, round((float) $this->proformaCobro->costo_total - $descuento - $totalPagadoPrevio, 2));
+
+        if ($saldoPendiente <= 0.00 && round((float) $this->proformaCobro->descuento, 2) === $descuento) {
             $this->dispatch('swal', [
                 'icon' => 'warning',
                 'title' => 'Cuenta saldada',
@@ -622,12 +751,17 @@ class CajaIndex extends Component
             return;
         }
 
-        // Validación de líneas
+        // Validación de líneas (si el descuento cubre el 100% del saldo pendiente, no se exige un monto > 0)
         $totalCobro = 0.00;
+        $lineasValidas = [];
         foreach ($this->lineasPago as $index => $linea) {
             $monto = (float) ($linea['monto'] ?? 0);
             $tipo = $linea['tipo_pago'] ?? '';
             $ref = trim($linea['numero_referencia'] ?? '');
+
+            if ($saldoPendiente <= 0.01 && $monto <= 0) {
+                continue;
+            }
 
             if ($monto <= 0) {
                 $this->addError("lineasPago.{$index}.monto", 'El monto debe ser mayor a 0.');
@@ -648,13 +782,18 @@ class CajaIndex extends Component
             }
 
             $totalCobro += $monto;
+            $lineasValidas[] = [
+                'tipo_pago' => $tipo,
+                'monto' => $monto,
+                'numero_referencia' => $ref,
+            ];
         }
 
         if (round($totalCobro, 2) > round($saldoPendiente, 2)) {
             $this->dispatch('swal', [
                 'icon' => 'error',
                 'title' => 'Monto Excedido',
-                'text' => 'La suma de pagos (Bs. '.number_format($totalCobro, 2).') no puede superar el saldo pendiente (Bs. '.number_format($saldoPendiente, 2).').',
+                'text' => 'La suma de pagos (Bs. '.number_format($totalCobro, 2).') no puede superar el saldo pendiente neto (Bs. '.number_format($saldoPendiente, 2).').',
                 'toast' => false,
             ]);
 
@@ -663,9 +802,12 @@ class CajaIndex extends Component
 
         DB::beginTransaction();
         try {
+            $this->proformaCobro->descuento = $descuento;
+            $this->proformaCobro->save();
+
             $pacienteNombre = $this->proformaCobro->paciente?->nombre_completo ?? 'Paciente';
 
-            foreach ($this->lineasPago as $linea) {
+            foreach ($lineasValidas as $linea) {
                 Pago::create([
                     'caja_id' => $caja->id,
                     'proforma_id' => $this->proformaCobro->id,
@@ -673,8 +815,8 @@ class CajaIndex extends Component
                     'categoria' => 'Proforma',
                     'tipo_pago' => $linea['tipo_pago'],
                     'concepto' => "Cobro Proforma #{$this->proformaCobro->id} ({$pacienteNombre})",
-                    'monto' => (float) $linea['monto'],
-                    'numero_referencia' => ! empty($linea['numero_referencia']) ? trim($linea['numero_referencia']) : null,
+                    'monto' => $linea['monto'],
+                    'numero_referencia' => $linea['numero_referencia'] !== '' ? $linea['numero_referencia'] : null,
                     'user_id' => Auth::id(),
                 ]);
             }
@@ -694,10 +836,12 @@ class CajaIndex extends Component
 
             $this->cerrarModalCobro();
 
+            $detalleDescuento = $descuento > 0 ? ' (Descuento aplicado: Bs. '.number_format($descuento, 2).')' : '';
+
             $this->dispatch('swal', [
                 'icon' => 'success',
                 'title' => '¡Cobro registrado con éxito!',
-                'text' => 'Se registraron los pagos por un total de Bs. '.number_format($totalCobro, 2).'. Puede imprimir el recibo de caja y el detalle de cuenta.',
+                'text' => 'Se registraron los pagos por un total de Bs. '.number_format($totalCobro, 2).$detalleDescuento.'. Puede imprimir el recibo de caja y el detalle de cuenta.',
                 'toast' => false,
             ]);
         } catch (\Throwable $e) {
@@ -816,7 +960,7 @@ class CajaIndex extends Component
 
             $proformas = $proformasQuery->paginate($this->perPage);
         } elseif ($this->activeTab === 'movimientos') {
-            $movimientosQuery = Pago::with(['caja.user', 'proforma.paciente', 'user'])
+            $movimientosQuery = Pago::with(['caja.user', 'proforma.paciente', 'user', 'categoriaCaja'])
                 ->when($this->cajaActiva, function ($q) {
                     $q->where('caja_id', $this->cajaActiva->id);
                 }, function ($q) use ($sucursalId) {
@@ -830,6 +974,7 @@ class CajaIndex extends Component
                             ->orWhere('categoria', 'like', "%{$this->search}%")
                             ->orWhere('numero_referencia', 'like', "%{$this->search}%")
                             ->orWhere('tipo_pago', 'like', "%{$this->search}%")
+                            ->orWhereHas('categoriaCaja', fn ($qc) => $qc->where('nombre', 'like', "%{$this->search}%"))
                             ->orWhereHas('user', fn ($qu) => $qu->where('name', 'like', "%{$this->search}%"));
                     });
                 })
@@ -853,12 +998,18 @@ class CajaIndex extends Component
         }
 
         $sucursales = Sucursal::orderBy('nombre')->get();
+        $tipoCategoriaActual = CategoriaCaja::tipoDesdeMovimiento($this->mov_tipo_movimiento);
+        $categoriasMovimiento = CategoriaCaja::activas()
+            ->porTipo($tipoCategoriaActual)
+            ->orderBy('nombre')
+            ->get();
 
         return view('livewire.caja.caja-index', [
             'proformas' => $proformas,
             'movimientos' => $movimientos,
             'cajasHistoricas' => $cajasHistoricas,
             'sucursales' => $sucursales,
+            'categoriasMovimiento' => $categoriasMovimiento,
             'arqueoHoy' => $this->arqueoHoy,
             'cajaActiva' => $this->cajaActiva,
         ]);

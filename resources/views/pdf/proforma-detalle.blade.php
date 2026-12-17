@@ -402,9 +402,19 @@
             <td class="text-right font-mono">Bs. {{ number_format($proforma->consumosExtras->sum(fn($c) => $c->cantidad * $c->precio_unitario), 2) }}</td>
         </tr>
         <tr class="total-row">
-            <td>TOTAL CUENTA:</td>
+            <td>{{ (float) ($proforma->descuento ?? 0) > 0 ? 'SUBTOTAL CUENTA:' : 'TOTAL CUENTA:' }}</td>
             <td class="text-right font-mono">Bs. {{ number_format($proforma->costo_total, 2) }}</td>
         </tr>
+        @if((float) ($proforma->descuento ?? 0) > 0)
+            <tr>
+                <td style="color: #b45309; font-weight: bold;">(-) Descuento Aplicado:</td>
+                <td class="text-right font-mono font-bold" style="color: #b45309;">- Bs. {{ number_format($proforma->descuento, 2) }}</td>
+            </tr>
+            <tr class="total-row">
+                <td>TOTAL NETO A PAGAR:</td>
+                <td class="text-right font-mono">Bs. {{ number_format($proforma->totalNeto(), 2) }}</td>
+            </tr>
+        @endif
         <tr>
             <td style="color: #16a34a; font-weight: bold;">Total Pagado / Adelantos:</td>
             <td class="text-right font-mono" style="color: #16a34a; font-weight: bold;">Bs. {{ number_format($proforma->totalPagado(), 2) }}</td>

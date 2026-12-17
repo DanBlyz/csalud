@@ -354,7 +354,12 @@
                                     </div>
                                 </td>
                                 <td class="py-3 px-4 text-right font-mono font-bold text-slate-900 dark:text-white">
-                                    Bs. {{ number_format($prof->costo_total, 2) }}
+                                    Bs. {{ number_format($prof->totalNeto(), 2) }}
+                                    @if((float) ($prof->descuento ?? 0) > 0)
+                                        <div class="text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                                            Bruto: {{ number_format($prof->costo_total, 2) }} &bull; Desc: -{{ number_format($prof->descuento, 2) }}
+                                        </div>
+                                    @endif
                                 </td>
                                 <td class="py-3 px-4 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
                                     Bs. {{ number_format($prof->totalPagado(), 2) }}
@@ -481,7 +486,7 @@
                                 </td>
                                 <td class="py-3 px-4">
                                     <span class="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                                        {{ $mov->categoria }}
+                                        {{ $mov->nombreCategoria() }}
                                     </span>
                                 </td>
                                 <td class="py-3 px-4 font-medium text-slate-900 dark:text-white max-w-xs truncate" title="{{ $mov->concepto }}">
@@ -839,7 +844,7 @@
                     <div class="grid grid-cols-2 gap-3">
                         <button 
                             type="button" 
-                            wire:click="$set('mov_tipo_movimiento', 'Ingreso Extra')" 
+                            wire:click="seleccionarTipoMovimiento('Ingreso Extra')" 
                             class="p-3 rounded-xl border text-center transition font-bold text-xs flex flex-col items-center gap-1.5 cursor-pointer {{ $mov_tipo_movimiento === 'Ingreso Extra' ? 'border-blue-600 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 shadow-xs' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400' }}"
                         >
                             <i class="fas fa-arrow-down text-sm text-blue-500"></i>
@@ -847,7 +852,7 @@
                         </button>
                         <button 
                             type="button" 
-                            wire:click="$set('mov_tipo_movimiento', 'Egreso Caja')" 
+                            wire:click="seleccionarTipoMovimiento('Egreso Caja')" 
                             class="p-3 rounded-xl border text-center transition font-bold text-xs flex flex-col items-center gap-1.5 cursor-pointer {{ $mov_tipo_movimiento === 'Egreso Caja' ? 'border-rose-600 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 shadow-xs' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400' }}"
                         >
                             <i class="fas fa-arrow-up text-sm text-rose-500"></i>
@@ -862,25 +867,27 @@
                                 Categoría <span class="text-rose-500">*</span>
                             </label>
                             <select 
-                                wire:model="mov_categoria" 
+                                wire:model="mov_categoria_caja_id" 
                                 class="w-full text-xs font-semibold rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 py-2.5 px-3 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500"
                             >
-                                @if($mov_tipo_movimiento === 'Ingreso Extra')
-                                    <option value="Extra">Extra General</option>
-                                    <option value="Certificados">Certificados Médicos</option>
-                                    <option value="Fotocopias/Trámites">Fotocopias / Trámites</option>
-                                    <option value="Donación">Donación</option>
-                                    <option value="Otro">Otro Ingreso</option>
-                                @else
-                                    <option value="Gasto Operativo">Gasto Operativo</option>
-                                    <option value="Servicio Básico">Servicio Básico</option>
-                                    <option value="Insumos">Insumos de Limpieza/Aseo</option>
-                                    <option value="Transporte">Transporte / Encomienda</option>
-                                    <option value="Sueldo">Adelanto / Sueldo</option>
-                                    <option value="Honorario">Honorario Médico</option>
-                                    <option value="Otro">Otro Gasto</option>
-                                @endif
+                                @forelse ($categoriasMovimiento as $catMov)
+                                    <option value="{{ $catMov->id }}" wire:key="mov-cat-{{ $catMov->id }}">
+                                        {{ $catMov->nombre }}
+                                    </option>
+                                @empty
+                                    <option value="">Sin categorías activas registradas</option>
+                                @endforelse
                             </select>
+                            @if ($categoriasMovimiento->isEmpty())
+                                @anypermiso(['categorias-caja.ver', 'categorias-caja.gestionar'])
+                                    <a href="{{ route('administracion.categorias-caja') }}" class="text-[11px] text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 mt-1">
+                                        <i class="fas fa-plus-circle text-[10px]"></i> Registrar categorías de {{ $mov_tipo_movimiento === 'Ingreso Extra' ? 'Ingreso' : 'Salida' }}
+                                    </a>
+                                @endanypermiso
+                            @endif
+                            @error('mov_categoria_caja_id')
+                                <span class="text-[11px] text-rose-500 block mt-1">{{ $message }}</span>
+                            @enderror
                             @error('mov_categoria')
                                 <span class="text-[11px] text-rose-500 block mt-1">{{ $message }}</span>
                             @enderror
@@ -1309,25 +1316,68 @@
 
                 <!-- Modal Body -->
                 <div class="p-6 space-y-6 overflow-y-auto">
+                    @php
+                        $descuentoLive = is_numeric($cobro_descuento) ? max(0.00, (float) $cobro_descuento) : 0.00;
+                        $totalNetoLive = max(0.00, round((float) $proformaCobro->costo_total - $descuentoLive, 2));
+                        $saldoPendienteLive = max(0.00, round($totalNetoLive - $proformaCobro->totalPagado(), 2));
+                    @endphp
+
                     <!-- Desglose de Cuenta y Saldos -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60">
                         <div>
                             <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Costo Total</span>
-                            <div class="text-xl font-black font-mono text-slate-800 dark:text-slate-100">
+                            <div class="text-lg font-black font-mono text-slate-800 dark:text-slate-100">
                                 Bs. {{ number_format($proformaCobro->costo_total, 2) }}
                             </div>
                         </div>
                         <div>
+                            <span class="text-[11px] font-bold text-amber-500 uppercase tracking-wider block">Descuento</span>
+                            <div class="text-lg font-black font-mono text-amber-600 dark:text-amber-400">
+                                - Bs. {{ number_format($descuentoLive, 2) }}
+                            </div>
+                        </div>
+                        <div>
                             <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Ya Abonado</span>
-                            <div class="text-xl font-black font-mono text-emerald-600 dark:text-emerald-400">
+                            <div class="text-lg font-black font-mono text-emerald-600 dark:text-emerald-400">
                                 Bs. {{ number_format($proformaCobro->totalPagado(), 2) }}
                             </div>
                         </div>
                         <div>
-                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Saldo Pendiente</span>
-                            <div class="text-xl font-black font-mono text-rose-600 dark:text-rose-400">
-                                Bs. {{ number_format($proformaCobro->saldoPendiente(), 2) }}
+                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Saldo a Pagar</span>
+                            <div class="text-lg font-black font-mono text-rose-600 dark:text-rose-400">
+                                Bs. {{ number_format($saldoPendienteLive, 2) }}
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- Campo de Descuento Aplicable al Paciente -->
+                    <div class="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <label for="cobro_descuento" class="text-xs font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
+                                <i class="fas fa-percent text-amber-600 dark:text-amber-400"></i>
+                                Descuento a la Proforma (Bs.)
+                            </label>
+                            <p class="text-[11px] text-amber-700 dark:text-amber-400/90 mt-0.5">
+                                Ingrese 0.00 si no aplica descuento. Total neto: <strong class="font-mono">Bs. {{ number_format($totalNetoLive, 2) }}</strong>
+                            </p>
+                        </div>
+                        <div class="w-full sm:w-44">
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center font-bold text-amber-600 dark:text-amber-400 text-xs">Bs.</span>
+                                <input 
+                                    type="number" 
+                                    id="cobro_descuento"
+                                    step="0.01" 
+                                    min="0" 
+                                    max="{{ max(0, round((float) $proformaCobro->costo_total - $proformaCobro->totalPagado(), 2)) }}"
+                                    wire:model.live="cobro_descuento" 
+                                    placeholder="0.00"
+                                    class="w-full text-xs font-mono font-bold rounded-xl pl-9 pr-3 py-2 bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-700 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-amber-500"
+                                >
+                            </div>
+                            @error('cobro_descuento')
+                                <span class="text-[10px] text-rose-500 block mt-1">{{ $message }}</span>
+                            @enderror
                         </div>
                     </div>
 
@@ -1442,7 +1492,7 @@
                             </div>
                             <div class="text-right">
                                 <span class="text-xs text-slate-500 dark:text-slate-400">Saldo Restante tras cobro:</span>
-                                @php $restante = max(0.00, $proformaCobro->saldoPendiente() - $sumaTemporal); @endphp
+                                @php $restante = max(0.00, round($saldoPendienteLive - $sumaTemporal, 2)); @endphp
                                 <div class="text-lg font-black font-mono {{ $restante > 0 ? 'text-amber-500' : 'text-emerald-500' }}">
                                     Bs. {{ number_format($restante, 2) }}
                                 </div>

@@ -374,10 +374,17 @@
                 <!-- TOTAL PROFORMA Y ACCIÓN CAJA -->
                 <div class="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-3 border-t lg:border-t-0 lg:border-s border-slate-800 pt-4 lg:pt-0 lg:ps-6">
                     <div class="text-left lg:text-right">
-                        <span class="text-xs uppercase tracking-wider font-bold text-slate-400 block">Total Proforma</span>
+                        <span class="text-xs uppercase tracking-wider font-bold text-slate-400 block">
+                            {{ (float) ($proforma->descuento ?? 0) > 0 ? 'Total Neto Proforma' : 'Total Proforma' }}
+                        </span>
                         <div class="text-2xl sm:text-3xl font-black font-mono text-emerald-400">
-                            Bs. {{ number_format($proforma->costo_total, 2) }}
+                            Bs. {{ number_format($proforma->totalNeto(), 2) }}
                         </div>
+                        @if ((float) ($proforma->descuento ?? 0) > 0)
+                            <div class="text-[11px] text-amber-400 mt-0.5 font-mono">
+                                Bruto: Bs. {{ number_format($proforma->costo_total, 2) }} &bull; Desc: -Bs. {{ number_format($proforma->descuento, 2) }}
+                            </div>
+                        @endif
                         <div class="text-[11px] text-slate-400 mt-0.5">
                             Saldo Pendiente: <strong class="text-white font-mono">Bs. {{ number_format($proforma->saldoPendiente(), 2) }}</strong>
                         </div>

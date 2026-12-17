@@ -7,6 +7,7 @@ use App\Http\Controllers\ProformaPdfController;
 use App\Http\Controllers\ReintegroInstitucionPdfController;
 use App\Http\Controllers\ReporteExcelController;
 use App\Http\Controllers\ReportePdfController;
+use App\Livewire\Administracion\CategoriasCajaIndex;
 use App\Livewire\Administracion\EspecialidadesIndex;
 use App\Livewire\Administracion\ReportesIndex;
 use App\Livewire\Administracion\RolesIndex;
@@ -69,6 +70,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/tipos-solicitudes', TiposSolicitudesIndex::class)
             ->middleware('permiso:4')
             ->name('tipos-solicitudes');
+
+        Route::get('/categorias-caja', CategoriasCajaIndex::class)
+            ->middleware('permiso:4')
+            ->name('categorias-caja');
 
         Route::get('/reportes', ReportesIndex::class)
             ->middleware('permiso:1')

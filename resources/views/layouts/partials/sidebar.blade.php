@@ -316,6 +316,7 @@
             'gestion-usuarios', 'usuarios.crear', 'usuarios.editar', 'usuarios.eliminar', 'usuarios.permisos',
             'gestion-catalogos', 'catalogos.gestionar',
             'tipos-solicitudes.ver', 'tipos-solicitudes.gestionar',
+            'categorias-caja.ver', 'categorias-caja.gestionar',
             'reportes.ver', 'reportes.exportar', 'reportes.kardex.ver', 'reportes.pacientes.ver', 'reportes.convenios.ver', 'reportes.flujo_caja.ver', 'reportes.resumen_anual.ver', 'reportes.recetas.ver',
         ])
             <div class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
@@ -367,6 +368,14 @@
                 <a href="{{ route('administracion.tipos-solicitudes') }}" {{ request()->routeIs('administracion.tipos-solicitudes') ? 'data-sidebar-active=true' : '' }} class="flex items-center px-3 py-2 rounded-md font-medium text-xs transition-colors {{ request()->routeIs('administracion.tipos-solicitudes') ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                     <i class="fas fa-file-medical-alt w-5 text-sm {{ request()->routeIs('administracion.tipos-solicitudes') ? 'text-white' : 'text-indigo-400' }}"></i>
                     <span class="ms-2">Tipos de Solicitud</span>
+                </a>
+            @endanypermiso
+
+            <!-- Categorías Ingreso/Salida de Caja -->
+            @anypermiso(['categorias-caja.ver', 'categorias-caja.gestionar'])
+                <a href="{{ route('administracion.categorias-caja') }}" {{ request()->routeIs('administracion.categorias-caja') ? 'data-sidebar-active=true' : '' }} class="flex items-center px-3 py-2 rounded-md font-medium text-xs transition-colors {{ request()->routeIs('administracion.categorias-caja') ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                    <i class="fas fa-tags w-5 text-sm {{ request()->routeIs('administracion.categorias-caja') ? 'text-white' : 'text-emerald-400' }}"></i>
+                    <span class="ms-2">Categorías Ingreso/Salida</span>
                 </a>
             @endanypermiso
 
