@@ -2,11 +2,13 @@
 
 namespace App\Livewire\Caja;
 
+use App\Models\CategoriaCaja;
 use App\Models\CierreDetalle;
 use App\Models\CierreMensual;
 use App\Models\Lote;
 use App\Models\Pago;
 use App\Models\ProformaPagoMedico;
+use App\Models\ReintegroInstitucionDetalle;
 use App\Models\Sucursal;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -38,9 +40,9 @@ class CierresIndex extends Component
     // Modal Crear / Aperturar Cierre
     public bool $modalCrearOpen = false;
 
-    public int $nuevo_anio = 2026;
+    public int|string|null $nuevo_anio = 2026;
 
-    public int $nuevo_mes = 9;
+    public int|string|null $nuevo_mes = 9;
 
     public string $nuevo_fecha_inicio = '';
 
@@ -148,17 +150,23 @@ class CierresIndex extends Component
 
     public function updatedNuevoMes(): void
     {
-        if ($this->nuevo_mes >= 1 && $this->nuevo_mes <= 12 && $this->nuevo_anio > 2000) {
-            $this->nuevo_fecha_inicio = Carbon::create($this->nuevo_anio, $this->nuevo_mes, 1)->startOfMonth()->toDateString();
-            $this->nuevo_fecha_fin = Carbon::create($this->nuevo_anio, $this->nuevo_mes, 1)->endOfMonth()->toDateString();
-        }
+        $this->sincronizarFechasPeriodo();
     }
 
     public function updatedNuevoAnio(): void
     {
-        if ($this->nuevo_mes >= 1 && $this->nuevo_mes <= 12 && $this->nuevo_anio > 2000) {
-            $this->nuevo_fecha_inicio = Carbon::create($this->nuevo_anio, $this->nuevo_mes, 1)->startOfMonth()->toDateString();
-            $this->nuevo_fecha_fin = Carbon::create($this->nuevo_anio, $this->nuevo_mes, 1)->endOfMonth()->toDateString();
+        $this->sincronizarFechasPeriodo();
+    }
+
+    private function sincronizarFechasPeriodo(): void
+    {
+        $anio = (int) $this->nuevo_anio;
+        $mes = (int) $this->nuevo_mes;
+
+        if ($mes >= 1 && $mes <= 12 && $anio >= 2020 && $anio <= 2035) {
+            $fechaBase = Carbon::create($anio, $mes, 1);
+            $this->nuevo_fecha_inicio = $fechaBase->copy()->startOfMonth()->toDateString();
+            $this->nuevo_fecha_fin = $fechaBase->copy()->endOfMonth()->toDateString();
         }
     }
 
@@ -176,23 +184,25 @@ class CierresIndex extends Component
         $this->validate([
             'nuevo_anio' => ['required', 'integer', 'min:2020', 'max:2035'],
             'nuevo_mes' => ['required', 'integer', 'between:1,12'],
-            'nuevo_fecha_inicio' => ['required', 'date'],
-            'nuevo_fecha_fin' => ['required', 'date', 'after_or_equal:nuevo_fecha_inicio'],
             'nuevo_sucursal_id' => ['nullable', 'exists:sucursales,id'],
             'nuevo_observaciones' => ['nullable', 'string', 'max:1000'],
         ], [
             'nuevo_anio.required' => 'El año fiscal es obligatorio.',
             'nuevo_mes.required' => 'El mes del cierre es obligatorio.',
-            'nuevo_fecha_inicio.required' => 'La fecha de inicio es requerida.',
-            'nuevo_fecha_fin.required' => 'La fecha de fin es requerida.',
         ]);
+
+        $anio = (int) $this->nuevo_anio;
+        $mes = (int) $this->nuevo_mes;
+        $fechaBase = Carbon::create($anio, $mes, 1);
+        $this->nuevo_fecha_inicio = $fechaBase->copy()->startOfMonth()->toDateString();
+        $this->nuevo_fecha_fin = $fechaBase->copy()->endOfMonth()->toDateString();
 
         $sucursalId = $this->nuevo_sucursal_id ?? Auth::user()->sucursal_id;
 
         // Validar unicidad por sucursal, año y mes
         $existe = CierreMensual::where('sucursal_id', $sucursalId)
-            ->where('anio', $this->nuevo_anio)
-            ->where('mes', $this->nuevo_mes)
+            ->where('anio', $anio)
+            ->where('mes', $mes)
             ->first();
 
         if ($existe) {
@@ -209,8 +219,8 @@ class CierresIndex extends Component
         try {
             $cierre = CierreMensual::create([
                 'sucursal_id' => $sucursalId,
-                'anio' => $this->nuevo_anio,
-                'mes' => $this->nuevo_mes,
+                'anio' => $anio,
+                'mes' => $mes,
                 'fecha_inicio' => $this->nuevo_fecha_inicio,
                 'fecha_fin' => $this->nuevo_fecha_fin,
                 'total_ingresos' => 0.00,
@@ -247,15 +257,18 @@ class CierresIndex extends Component
     }
 
     /**
-     * Importa automáticamente cobros de proforma, honorarios médicos y compras de lotes del período.
+     * Importa automáticamente cobros de proforma, ingresos/salidas de caja, honorarios médicos no duplicados
+     * y compras reales de lotes del período (excluyendo reposiciones por reintegro institucional).
      */
     protected function importarMovimientosAutomaticos(CierreMensual $cierre): void
     {
         $inicio = Carbon::parse($cierre->fecha_inicio)->startOfDay();
         $fin = Carbon::parse($cierre->fecha_fin)->endOfDay();
+        $inicioDate = $inicio->toDateString();
+        $finDate = $fin->toDateString();
         $sucursalId = $cierre->sucursal_id;
 
-        // 1. INGRESOS Y EGRESOS DE CAJA (Cobros de Proforma, Ingresos Extras y Egresos Menores)
+        // 1. INGRESOS Y EGRESOS DE CAJA (Cobros de Proforma, Ingresos Extras y Salidas de Caja)
         $pagosQuery = Pago::whereBetween('created_at', [$inicio, $fin]);
         if ($sucursalId) {
             $pagosQuery->where(function ($q) use ($sucursalId) {
@@ -264,57 +277,70 @@ class CierresIndex extends Component
             });
         }
 
-        $pagos = $pagosQuery->with(['proforma.paciente', 'user'])->get();
+        $pagos = $pagosQuery->with(['proforma.paciente', 'user', 'categoriaCaja'])->get();
+        $pagosImportadosIds = [];
 
         foreach ($pagos as $pago) {
+            $pagosImportadosIds[] = $pago->id;
             $refText = $pago->numero_referencia ? " [Ref: {$pago->numero_referencia}]" : '';
+            $nombreCategoria = $pago->nombreCategoria();
 
             if ($pago->tipo_movimiento === 'Egreso Caja') {
                 CierreDetalle::create([
                     'cierre_mensual_id' => $cierre->id,
                     'tipo' => 'Egreso',
-                    'categoria' => $pago->categoria ?: 'Gasto Operativo',
+                    'categoria' => $nombreCategoria ?: 'Gasto Operativo',
                     'concepto' => "Salida de Caja: {$pago->concepto} - {$pago->tipo_pago}{$refText}",
                     'monto' => (float) $pago->monto,
                     'fecha' => $pago->created_at->toDateString(),
                     'comprobante_referencia' => $pago->numero_referencia,
                     'origen_tipo' => Pago::class,
                     'origen_id' => $pago->id,
-                    'user_id' => Auth::id(),
                 ]);
             } elseif ($pago->proforma_id) {
                 $pacienteNombre = $pago->proforma?->paciente?->nombre_completo ?? 'Paciente';
+                $descuentoProforma = (float) ($pago->proforma?->descuento ?? 0);
+                $notaDescuento = $descuentoProforma > 0
+                    ? 'Proforma con descuento aplicado: Bs. '.number_format($descuentoProforma, 2).' (Bruto: Bs. '.number_format((float) $pago->proforma->costo_total, 2).' / Neto: Bs. '.number_format($pago->proforma->totalNeto(), 2).')'
+                    : null;
+
                 CierreDetalle::create([
                     'cierre_mensual_id' => $cierre->id,
                     'tipo' => 'Ingreso',
-                    'categoria' => $pago->categoria ?: 'Cobro Proforma',
+                    'categoria' => $nombreCategoria ?: 'Cobro Proforma',
                     'concepto' => "Cobro Proforma #{$pago->proforma_id} ({$pacienteNombre}) - {$pago->tipo_pago}{$refText}",
                     'monto' => (float) $pago->monto,
                     'fecha' => $pago->created_at->toDateString(),
                     'comprobante_referencia' => $pago->numero_referencia,
+                    'observaciones' => $notaDescuento,
                     'origen_tipo' => Pago::class,
                     'origen_id' => $pago->id,
-                    'user_id' => Auth::id(),
                 ]);
             } else {
                 // Ingreso Extra
                 CierreDetalle::create([
                     'cierre_mensual_id' => $cierre->id,
                     'tipo' => 'Ingreso',
-                    'categoria' => $pago->categoria ?: 'Extra',
+                    'categoria' => $nombreCategoria ?: 'Extra General',
                     'concepto' => "Ingreso Extra: {$pago->concepto} - {$pago->tipo_pago}{$refText}",
                     'monto' => (float) $pago->monto,
                     'fecha' => $pago->created_at->toDateString(),
                     'comprobante_referencia' => $pago->numero_referencia,
                     'origen_tipo' => Pago::class,
                     'origen_id' => $pago->id,
-                    'user_id' => Auth::id(),
                 ]);
             }
         }
 
-        // 2. EGRESOS CLÍNICOS: Honorarios Médicos (ProformaPagoMedico)
-        $honorariosQuery = ProformaPagoMedico::whereBetween('fecha_pago', [$cierre->fecha_inicio, $cierre->fecha_fin]);
+        // 2. EGRESOS CLÍNICOS: Honorarios Médicos (solo los no contabilizados ya mediante Egreso en Caja para evitar doble descuento)
+        $honorariosQuery = ProformaPagoMedico::whereBetween('fecha_pago', [$inicioDate, $finDate])
+            ->where(function ($q) use ($pagosImportadosIds): void {
+                $q->whereNull('pago_id');
+                if (! empty($pagosImportadosIds)) {
+                    $q->orWhereNotIn('pago_id', $pagosImportadosIds);
+                }
+            });
+
         if ($sucursalId) {
             $honorariosQuery->whereHas('proforma', fn ($q) => $q->where('sucursal_id', $sucursalId));
         }
@@ -333,14 +359,27 @@ class CierresIndex extends Component
                 'concepto' => "Honorario Dr(a). {$medicoNombre}{$esp} - Proforma #{$hon->proforma_id}{$obs}",
                 'monto' => (float) $hon->monto,
                 'fecha' => $hon->fecha_pago->toDateString(),
+                'comprobante_referencia' => $hon->numero_referencia,
                 'origen_tipo' => ProformaPagoMedico::class,
                 'origen_id' => $hon->id,
-                'user_id' => Auth::id(),
             ]);
         }
 
-        // 3. EGRESOS CLÍNICOS: Compras y Adquisición de Lotes (Lote)
-        $lotesQuery = Lote::whereBetween('fecha_compra', [$inicio, $fin]);
+        // 3. EGRESOS CLÍNICOS: Compras y Adquisición de Lotes (incluye lotes sin fecha_compra por created_at y excluye reintegros institucionales)
+        $lotesDeReintegroIds = ReintegroInstitucionDetalle::whereNotNull('lote_id')->pluck('lote_id');
+
+        $lotesQuery = Lote::where(function ($q) use ($inicioDate, $finDate, $inicio, $fin): void {
+            $q->whereBetween('fecha_compra', [$inicioDate, $finDate])
+                ->orWhere(function ($sub) use ($inicio, $fin): void {
+                    $sub->whereNull('fecha_compra')
+                        ->whereBetween('created_at', [$inicio, $fin]);
+                });
+        });
+
+        if ($lotesDeReintegroIds->isNotEmpty()) {
+            $lotesQuery->whereNotIn('id', $lotesDeReintegroIds);
+        }
+
         if ($sucursalId) {
             $lotesQuery->where('sucursal_id', $sucursalId);
         }
@@ -348,13 +387,14 @@ class CierresIndex extends Component
         $lotes = $lotesQuery->with(['producto', 'proveedor'])->get();
 
         foreach ($lotes as $lote) {
-            $costoTotalLote = (float) ($lote->cantidad_ingresada * $lote->precio_compra);
+            $costoTotalLote = round((float) ($lote->cantidad_ingresada * $lote->precio_compra), 2);
             if ($costoTotalLote <= 0) {
                 continue;
             }
 
             $prodNombre = $lote->producto?->nombre ?? 'Medicamento';
             $provNombre = $lote->proveedor?->razon_social ? " [Prov: {$lote->proveedor->razon_social}]" : '';
+            $fechaLote = $lote->fecha_compra ? $lote->fecha_compra->toDateString() : $lote->created_at->toDateString();
 
             CierreDetalle::create([
                 'cierre_mensual_id' => $cierre->id,
@@ -362,11 +402,10 @@ class CierresIndex extends Component
                 'categoria' => 'Compra Farmacia',
                 'concepto' => "Compra Lote {$lote->codigo_lote}: {$prodNombre} ({$lote->cantidad_ingresada} unids x Bs. {$lote->precio_compra}){$provNombre}",
                 'monto' => $costoTotalLote,
-                'fecha' => $lote->fecha_compra->toDateString(),
-                'comprobante_referencia' => $lote->codigo_lote,
+                'fecha' => $fechaLote,
+                'comprobante_referencia' => $lote->nro_documento ?: $lote->codigo_lote,
                 'origen_tipo' => Lote::class,
                 'origen_id' => $lote->id,
-                'user_id' => Auth::id(),
             ]);
         }
     }
@@ -420,6 +459,14 @@ class CierresIndex extends Component
             return;
         }
 
+        // Asegurar que las fechas correspondan estrictamente al mes y año del cierre
+        $fechaBase = Carbon::create((int) $cierre->anio, (int) $cierre->mes, 1);
+        $cierre->update([
+            'fecha_inicio' => $fechaBase->copy()->startOfMonth()->toDateString(),
+            'fecha_fin' => $fechaBase->copy()->endOfMonth()->toDateString(),
+        ]);
+        $cierre->refresh();
+
         // Eliminar solo los automáticos previamente importados para no duplicar
         $cierre->detalles()->whereNotNull('origen_tipo')->delete();
 
@@ -429,7 +476,7 @@ class CierresIndex extends Component
         $this->dispatch('swal', [
             'icon' => 'success',
             'title' => 'Datos Actualizados',
-            'text' => 'Se sincronizaron los cobros en caja, honorarios médicos y compras de lotes del período.',
+            'text' => "Se sincronizaron los cobros en caja, honorarios médicos y compras de lotes de {$cierre->nombre_mes} {$cierre->anio}.",
         ]);
     }
 
@@ -503,10 +550,19 @@ class CierresIndex extends Component
         $this->resetValidation();
         $this->editando_partida_id = null;
         $this->partida_tipo = $tipo;
-        $this->partida_categoria = $tipo === 'Ingreso' ? 'Extra' : 'Servicio Básico';
+        $categorias = $this->obtenerCategoriasPartida($tipo);
+        $this->partida_categoria = $categorias[0] ?? ($tipo === 'Ingreso' ? 'Extra General' : 'Servicio Básico');
         $this->partida_concepto = '';
         $this->partida_monto = '';
-        $this->partida_fecha = now()->toDateString();
+
+        $cierre = $this->cierreSeleccionadoId ? CierreMensual::find($this->cierreSeleccionadoId) : null;
+        $hoy = now()->toDateString();
+        if ($cierre && ($hoy < $cierre->fecha_inicio->toDateString() || $hoy > $cierre->fecha_fin->toDateString())) {
+            $this->partida_fecha = $cierre->fecha_fin->toDateString();
+        } else {
+            $this->partida_fecha = $hoy;
+        }
+
         $this->partida_referencia = '';
         $this->partida_observaciones = '';
 
@@ -518,15 +574,32 @@ class CierresIndex extends Component
     public function setPartidaTipo(string $tipo): void
     {
         $this->partida_tipo = $tipo;
-        if ($tipo === 'Ingreso') {
-            if (! in_array($this->partida_categoria, ['Extra', 'Certificados', 'Fotocopias/Trámites', 'Donación', 'Cobro Proforma', 'Otro'])) {
-                $this->partida_categoria = 'Extra';
-            }
-        } else {
-            if (! in_array($this->partida_categoria, ['Servicio Básico', 'Sueldo', 'Gasto Operativo', 'Insumos', 'Transporte', 'Honorario Médico', 'Compra Farmacia', 'Otro'])) {
-                $this->partida_categoria = 'Servicio Básico';
-            }
+        $categorias = $this->obtenerCategoriasPartida($tipo);
+
+        if (! in_array($this->partida_categoria, $categorias, true)) {
+            $this->partida_categoria = $categorias[0] ?? ($tipo === 'Ingreso' ? 'Extra General' : 'Servicio Básico');
         }
+    }
+
+    /**
+     * Obtiene las categorías dinámicas activas de Caja más las contables estándar para el tipo de partida.
+     *
+     * @return array<int, string>
+     */
+    private function obtenerCategoriasPartida(string $tipo): array
+    {
+        $tipoCaja = $tipo === 'Ingreso' ? CategoriaCaja::TIPO_INGRESO : CategoriaCaja::TIPO_SALIDA;
+        $dinamicas = CategoriaCaja::activas()
+            ->porTipo($tipoCaja)
+            ->orderBy('nombre')
+            ->pluck('nombre')
+            ->all();
+
+        $baseContable = $tipo === 'Ingreso'
+            ? ['Cobro Proforma', 'Extra General', 'Otro Ingreso']
+            : ['Servicio Básico', 'Sueldo', 'Gasto Operativo', 'Honorario Médico', 'Compra Farmacia', 'Otro Gasto'];
+
+        return array_values(array_unique(array_merge($dinamicas, $baseContable)));
     }
 
     public function updatedPartidaTipo(string $value): void
@@ -612,10 +685,10 @@ class CierresIndex extends Component
 
         $this->validate([
             'partida_tipo' => ['required', 'in:Ingreso,Egreso'],
-            'partida_categoria' => ['required', 'string', 'max:50'],
+            'partida_categoria' => ['required', 'string', 'max:100'],
             'partida_concepto' => ['required', 'string', 'max:255'],
             'partida_monto' => ['required', 'numeric', 'min:0.01'],
-            'partida_fecha' => ['required', 'date'],
+            'partida_fecha' => ['required', 'date', 'after_or_equal:'.$cierre->fecha_inicio->toDateString(), 'before_or_equal:'.$cierre->fecha_fin->toDateString()],
             'partida_referencia' => ['nullable', 'string', 'max:100'],
             'partida_observaciones' => ['nullable', 'string', 'max:1000'],
         ], [
@@ -623,6 +696,8 @@ class CierresIndex extends Component
             'partida_monto.required' => 'El monto es obligatorio.',
             'partida_monto.min' => 'El monto debe ser mayor a 0.',
             'partida_fecha.required' => 'La fecha de la partida es obligatoria.',
+            'partida_fecha.after_or_equal' => 'La fecha debe estar dentro del mes del cierre.',
+            'partida_fecha.before_or_equal' => 'La fecha debe estar dentro del mes del cierre.',
         ]);
 
         if ($this->editando_partida_id) {
@@ -750,12 +825,17 @@ class CierresIndex extends Component
 
         // Cierre actualmente seleccionado para modal de detalle
         $cierreSeleccionado = null;
+        $resumenPeriodo = null;
         if ($this->cierreSeleccionadoId) {
             $cierreSeleccionado = CierreMensual::with([
                 'sucursal',
                 'user',
                 'detalles' => fn ($q) => $q->orderBy('fecha', 'desc')->orderBy('id', 'desc'),
             ])->find($this->cierreSeleccionadoId);
+
+            if ($cierreSeleccionado) {
+                $resumenPeriodo = $cierreSeleccionado->resumenFinancieroPeriodo();
+            }
         }
 
         return view('livewire.caja.cierres-index', [
@@ -765,6 +845,8 @@ class CierresIndex extends Component
             'utilidadAcumulada' => $utilidadAcumulada,
             'sucursales' => $sucursales,
             'cierreSeleccionado' => $cierreSeleccionado,
+            'resumenPeriodo' => $resumenPeriodo,
+            'categoriasPartida' => $this->obtenerCategoriasPartida($this->partida_tipo),
         ]);
     }
 }

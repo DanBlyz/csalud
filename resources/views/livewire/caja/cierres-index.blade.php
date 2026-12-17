@@ -233,6 +233,16 @@
                                         <i class="fas fa-eye text-xs"></i>
                                     </button>
 
+                                    <a 
+                                        href="{{ route('caja.cierres.pdf', $cierre->id) }}" 
+                                        target="_blank" 
+                                        rel="noopener noreferrer"
+                                        class="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition cursor-pointer"
+                                        title="Imprimir Reporte PDF del Cierre Mensual"
+                                    >
+                                        <i class="fas fa-file-pdf text-xs"></i>
+                                    </a>
+
                                     @if ($cierre->estado === 'Borrador')
                                         @permiso('caja.cierres.eliminar')
                                         <button 
@@ -306,14 +316,15 @@
                                 <label for="nuevo_anio" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
                                     Año Fiscal <span class="text-rose-500">*</span>
                                 </label>
-                                <input 
-                                    type="number" 
+                                <select 
                                     id="nuevo_anio" 
                                     wire:model.live="nuevo_anio" 
-                                    min="2020" 
-                                    max="2035" 
                                     class="w-full text-xs font-mono font-bold rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-violet-500 p-2.5 shadow-2xs"
                                 >
+                                    @for ($y = (int) date('Y') + 1; $y >= 2020; $y--)
+                                        <option value="{{ $y }}">{{ $y }}</option>
+                                    @endfor
+                                </select>
                                 @error('nuevo_anio') <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                             </div>
 
@@ -337,33 +348,26 @@
                             </div>
                         </div>
 
-                        <!-- Rango de Fechas -->
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label for="nuevo_fecha_inicio" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-                                    Fecha Inicio <span class="text-rose-500">*</span>
-                                </label>
-                                <input 
-                                    type="date" 
-                                    id="nuevo_fecha_inicio" 
-                                    wire:model="nuevo_fecha_inicio" 
-                                    class="w-full text-xs font-mono rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-violet-500 p-2.5 shadow-2xs"
-                                >
-                                @error('nuevo_fecha_inicio') <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p> @enderror
+                        <!-- Rango de Fechas Calculado Automáticamente (Solo Lectura) -->
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-lg bg-violet-100 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
+                                    <i class="fas fa-calendar-check text-xs"></i>
+                                </div>
+                                <div>
+                                    <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                        Período del Mes Seleccionado
+                                    </span>
+                                    <span class="text-xs font-mono font-bold text-slate-800 dark:text-slate-100">
+                                        {{ $nuevo_fecha_inicio ? \Carbon\Carbon::parse($nuevo_fecha_inicio)->format('d/m/Y') : '--/--/----' }}
+                                        al
+                                        {{ $nuevo_fecha_fin ? \Carbon\Carbon::parse($nuevo_fecha_fin)->format('d/m/Y') : '--/--/----' }}
+                                    </span>
+                                </div>
                             </div>
-
-                            <div>
-                                <label for="nuevo_fecha_fin" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-                                    Fecha Fin <span class="text-rose-500">*</span>
-                                </label>
-                                <input 
-                                    type="date" 
-                                    id="nuevo_fecha_fin" 
-                                    wire:model="nuevo_fecha_fin" 
-                                    class="w-full text-xs font-mono rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-violet-500 p-2.5 shadow-2xs"
-                                >
-                                @error('nuevo_fecha_fin') <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p> @enderror
-                            </div>
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                                <i class="fas fa-lock text-[9px]"></i> Mes Completo
+                            </span>
                         </div>
 
                         <!-- Sede / Sucursal -->
@@ -400,7 +404,7 @@
                         <div class="p-3 rounded-xl bg-violet-50 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-900/60 text-xs text-violet-800 dark:text-violet-300 flex items-start gap-2.5">
                             <i class="fas fa-info-circle text-base mt-0.5 shrink-0 text-violet-600 dark:text-violet-400"></i>
                             <div class="text-[11px] leading-relaxed">
-                                <span class="font-bold">Consolidación Automática:</span> Al crear el cierre, el sistema importará en bloque los cobros de proformas registrados en caja, los honorarios médicos asignados y las compras de lotes en farmacia dentro de este rango de fechas.
+                                <span class="font-bold">Consolidación Automática:</span> Al crear el cierre, el sistema importará automáticamente todos los cobros de proformas (con detalle de descuentos), ingresos/egresos de caja, honorarios médicos y compras de lotes en farmacia correspondientes al mes calendario seleccionado.
                             </div>
                         </div>
 
@@ -465,6 +469,17 @@
 
                         <!-- Botones de Acción del Cierre -->
                         <div class="flex flex-wrap items-center gap-2">
+                            <a 
+                                href="{{ route('caja.cierres.pdf', $cierreSeleccionado->id) }}" 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer shadow-2xs transition"
+                                title="Exportar reporte completo del cierre mensual en PDF"
+                            >
+                                <i class="fas fa-file-pdf text-xs"></i>
+                                <span>Imprimir PDF</span>
+                            </a>
+
                             @if ($cierreSeleccionado->estado === 'Borrador')
                                 @permiso('caja.cierres.sincronizar')
                                 <button 
@@ -569,8 +584,16 @@
 
                             <!-- Egresos Clínicos vs Operativos -->
                             @php
-                                $egresosClinicos = (float) $cierreSeleccionado->egresos->whereIn('categoria', ['Honorario Médico', 'Compra Farmacia'])->sum('monto');
-                                $egresosOperativos = (float) $cierreSeleccionado->egresos->whereNotIn('categoria', ['Honorario Médico', 'Compra Farmacia'])->sum('monto');
+                                $categoriasClinicas = ['Honorario Médico', 'Honorario', 'Compra Farmacia'];
+                                $origenesClinicos = [\App\Models\ProformaPagoMedico::class, \App\Models\Lote::class];
+                                $egresosClinicosColeccion = $cierreSeleccionado->egresos->filter(
+                                    fn ($d) => in_array($d->categoria, $categoriasClinicas, true) || in_array($d->origen_tipo, $origenesClinicos, true)
+                                );
+                                $egresosOperativosColeccion = $cierreSeleccionado->egresos->reject(
+                                    fn ($d) => in_array($d->categoria, $categoriasClinicas, true) || in_array($d->origen_tipo, $origenesClinicos, true)
+                                );
+                                $egresosClinicos = (float) ($resumenPeriodo['egresos_clinicos'] ?? $egresosClinicosColeccion->sum('monto'));
+                                $egresosOperativos = (float) ($resumenPeriodo['egresos_operativos'] ?? $egresosOperativosColeccion->sum('monto'));
                             @endphp
                             <div class="p-3.5 rounded-xl bg-slate-800/80 border border-slate-700">
                                 <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
@@ -628,7 +651,7 @@
                                 type="button" 
                                 class="px-4 py-2 text-xs font-bold border-b-2 transition cursor-pointer {{ $tabDetalle === 'egresos_clinicos' ? 'border-blue-600 text-blue-600 dark:text-blue-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200' }}"
                             >
-                                <i class="fas fa-user-md text-xs me-1"></i> Honorarios y Farmacia ({{ $cierreSeleccionado->egresos->whereIn('categoria', ['Honorario Médico', 'Compra Farmacia'])->count() }})
+                                <i class="fas fa-user-md text-xs me-1"></i> Honorarios y Farmacia ({{ $egresosClinicosColeccion->count() }})
                             </button>
 
                             <button 
@@ -636,18 +659,92 @@
                                 type="button" 
                                 class="px-4 py-2 text-xs font-bold border-b-2 transition cursor-pointer {{ $tabDetalle === 'egresos_operativos' ? 'border-amber-600 text-amber-600 dark:text-amber-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200' }}"
                             >
-                                <i class="fas fa-lightbulb text-xs me-1"></i> Servicios Básicos & Sueldos ({{ $cierreSeleccionado->egresos->whereNotIn('categoria', ['Honorario Médico', 'Compra Farmacia'])->count() }})
+                                <i class="fas fa-lightbulb text-xs me-1"></i> Servicios Básicos & Sueldos ({{ $egresosOperativosColeccion->count() }})
                             </button>
                         </div>
                     </div>
 
                     <!-- Tabla de Detalle Scrollable -->
                     <div class="flex-1 overflow-y-auto p-6 space-y-4">
+                        @if ($tabDetalle === 'resumen' && $resumenPeriodo)
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                <!-- Conciliación de Proformas y Descuentos -->
+                                <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                                            <i class="fas fa-file-invoice-dollar text-violet-600 dark:text-violet-400"></i>
+                                            <span>Conciliación de Proformas y Descuentos</span>
+                                        </h4>
+                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300">
+                                            {{ $resumenPeriodo['proformas_cobradas_count'] }} cobrada(s)
+                                        </span>
+                                    </div>
+                                    <div class="space-y-1.5 text-xs">
+                                        <div class="flex items-center justify-between text-slate-600 dark:text-slate-300">
+                                            <span>Total Bruto de Proformas</span>
+                                            <span class="font-mono font-semibold text-slate-800 dark:text-slate-100">Bs. {{ number_format((float) $resumenPeriodo['proformas_bruto'], 2) }}</span>
+                                        </div>
+                                        <div class="flex items-center justify-between text-amber-700 dark:text-amber-400">
+                                            <span>(-) Descuentos Otorgados</span>
+                                            <span class="font-mono font-semibold">- Bs. {{ number_format((float) $resumenPeriodo['proformas_descuentos'], 2) }}</span>
+                                        </div>
+                                        <div class="flex items-center justify-between text-slate-700 dark:text-slate-200 pt-1.5 border-t border-slate-200 dark:border-slate-700 font-bold">
+                                            <span>Total Neto Proformas</span>
+                                            <span class="font-mono">Bs. {{ number_format((float) $resumenPeriodo['proformas_neto'], 2) }}</span>
+                                        </div>
+                                        <div class="flex items-center justify-between text-emerald-700 dark:text-emerald-400 font-bold">
+                                            <span>Cobrado en Caja (Proformas del Mes)</span>
+                                            <span class="font-mono">Bs. {{ number_format((float) $resumenPeriodo['proformas_cobrado_mes'], 2) }}</span>
+                                        </div>
+                                        @if (($resumenPeriodo['proformas_pendientes_count'] ?? 0) > 0)
+                                            <div class="flex items-center justify-between text-rose-600 dark:text-rose-400 pt-1.5 border-t border-dashed border-slate-200 dark:border-slate-700 text-[11px]">
+                                                <span>Por Cobrar ({{ $resumenPeriodo['proformas_pendientes_count'] }} proforma(s) del mes)</span>
+                                                <span class="font-mono font-bold">Bs. {{ number_format((float) $resumenPeriodo['proformas_saldo_pendiente'], 2) }}</span>
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                <!-- Flujo de Caja por Método de Pago -->
+                                <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                                            <i class="fas fa-cash-register text-emerald-600 dark:text-emerald-400"></i>
+                                            <span>Flujo de Caja por Método de Pago</span>
+                                        </h4>
+                                        <span class="text-[10px] font-medium text-slate-500 dark:text-slate-400">Turnos del mes</span>
+                                    </div>
+                                    <div class="overflow-x-auto">
+                                        <table class="w-full text-xs">
+                                            <thead>
+                                                <tr class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
+                                                    <th class="pb-1.5 text-left font-bold">Canal</th>
+                                                    <th class="pb-1.5 text-right font-bold">Ingresos</th>
+                                                    <th class="pb-1.5 text-right font-bold">Egresos</th>
+                                                    <th class="pb-1.5 text-right font-bold">Neto</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="divide-y divide-slate-200 dark:divide-slate-700/70">
+                                                @foreach ($resumenPeriodo['por_metodo_pago'] as $metodoNombre => $metodoDatos)
+                                                    <tr wire:key="metodo-resumen-{{ $metodoNombre }}">
+                                                        <td class="py-1.5 font-semibold text-slate-700 dark:text-slate-200">{{ $metodoNombre }}</td>
+                                                        <td class="py-1.5 text-right font-mono text-emerald-600 dark:text-emerald-400">Bs. {{ number_format((float) $metodoDatos['ingresos'], 2) }}</td>
+                                                        <td class="py-1.5 text-right font-mono text-rose-600 dark:text-rose-400">Bs. {{ number_format((float) $metodoDatos['egresos'], 2) }}</td>
+                                                        <td class="py-1.5 text-right font-mono font-bold text-slate-800 dark:text-slate-100">Bs. {{ number_format((float) $metodoDatos['neto'], 2) }}</td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+
                         @php
                             $partidasFiltradas = match($tabDetalle) {
                                 'ingresos' => $cierreSeleccionado->ingresos,
-                                'egresos_clinicos' => $cierreSeleccionado->egresos->whereIn('categoria', ['Honorario Médico', 'Compra Farmacia']),
-                                'egresos_operativos' => $cierreSeleccionado->egresos->whereNotIn('categoria', ['Honorario Médico', 'Compra Farmacia']),
+                                'egresos_clinicos' => $egresosClinicosColeccion,
+                                'egresos_operativos' => $egresosOperativosColeccion,
                                 default => $cierreSeleccionado->detalles,
                             };
                         @endphp
@@ -807,23 +904,9 @@
                                 wire:model="partida_categoria" 
                                 class="w-full text-xs font-semibold rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 py-2.5 px-3 text-slate-900 dark:text-slate-100 focus:ring-2 {{ $partida_tipo === 'Ingreso' ? 'focus:ring-blue-500' : 'focus:ring-rose-500' }}"
                             >
-                                @if($partida_tipo === 'Ingreso')
-                                    <option value="Extra">Extra General</option>
-                                    <option value="Certificados">Certificados Médicos</option>
-                                    <option value="Fotocopias/Trámites">Fotocopias / Trámites</option>
-                                    <option value="Donación">Donación</option>
-                                    <option value="Cobro Proforma">Cobro Proforma</option>
-                                    <option value="Otro">Otro Ingreso</option>
-                                @else
-                                    <option value="Servicio Básico">Servicio Básico</option>
-                                    <option value="Sueldo">Sueldo / Planilla Personal</option>
-                                    <option value="Gasto Operativo">Gasto Operativo</option>
-                                    <option value="Insumos">Insumos de Limpieza/Aseo</option>
-                                    <option value="Transporte">Transporte / Encomienda</option>
-                                    <option value="Honorario Médico">Honorario Médico</option>
-                                    <option value="Compra Farmacia">Compra Farmacia</option>
-                                    <option value="Otro">Otro Gasto</option>
-                                @endif
+                                @foreach ($categoriasPartida as $catNombre)
+                                    <option value="{{ $catNombre }}" wire:key="cat-partida-{{ $partida_tipo }}-{{ $loop->index }}">{{ $catNombre }}</option>
+                                @endforeach
                             </select>
                             @error('partida_categoria')
                                 <span class="text-[11px] text-rose-500 block mt-1">{{ $message }}</span>
@@ -837,6 +920,8 @@
                             <input 
                                 type="date" 
                                 wire:model="partida_fecha" 
+                                @if ($cierreSeleccionado?->fecha_inicio) min="{{ $cierreSeleccionado->fecha_inicio->toDateString() }}" @endif
+                                @if ($cierreSeleccionado?->fecha_fin) max="{{ $cierreSeleccionado->fecha_fin->toDateString() }}" @endif
                                 class="w-full text-xs font-mono font-semibold rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 py-2 px-3 text-slate-900 dark:text-slate-100 focus:ring-2 {{ $partida_tipo === 'Ingreso' ? 'focus:ring-blue-500' : 'focus:ring-rose-500' }}"
                             >
                             @error('partida_fecha')

@@ -183,6 +183,10 @@ Route::middleware('auth')->group(function () {
             ->middleware('permiso:10')
             ->name('cierres');
 
+        Route::get('/cierres/{cierre}/pdf', [CajaPdfController::class, 'cierreMensual'])
+            ->middleware('permiso:10')
+            ->name('cierres.pdf');
+
         Route::get('/cajas/{caja}/pdf/arqueo', [CajaPdfController::class, 'actaCierre'])
             ->middleware('permiso:10')
             ->name('pdf.arqueo');
